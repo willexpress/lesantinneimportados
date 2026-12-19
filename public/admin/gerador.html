@@ -168,7 +168,7 @@ let S={foto:'',fotoCaixa:'',info:null,img:{},ver:{},val:{},erro:{},cham:0,modo:'
 const PERFG=['grife','arabe','nacional'],ANG=['de frente','em ângulo','aberta','de lado'];
 const ehM=()=>S.modo!='perf',ehMP=p=>!PERFG.includes(p.g);
 const base=t=>t.replace(/\d+$/,''),idx=t=>+((t.match(/\d+$/)||[0])[0]);
-const tiposM=()=>[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],...Array.from({length:S.nCri||1},(_,i)=>['criativa'+i,'Criativa '+(i+1)]),...Array.from({length:S.nRec||1},(_,i)=>['recorte'+i,`Recortada ${i+1} (${ANG[i%4]})`]),['comousar','Como usar (computador)'],['comousar_m','Como usar (celular)']];
+const tiposM=()=>[['original','Foto principal'],['caixa','Caixa (só a caixa)'],['desenho','Desenho no papel'],...Array.from({length:S.nCri||1},(_,i)=>['criativa'+i,'Criativa '+(i+1)]),...Array.from({length:S.nRec||1},(_,i)=>['recorte'+i,`Recortada ${i+1} (${ANG[i%4]})`]),['comousar','Como usar (computador)'],['comousar_m','Como usar (celular)']];
 const tipos=()=>ehM()?tiposM():TIPOS;
 const aplicaModo=()=>{const m=ehM();if($('#benSec'))$('#benSec').hidden=!m;document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.md=='maq')==m));
 $('#mdTx').textContent=m?'Maquiagem: foto principal, com a caixa, desenho, criativas com o tema do produto e recortadas.':'Perfume: original, com a caixa, caixa sozinha, aquarela, notas e campanha sensorial.';
@@ -305,7 +305,7 @@ aplicaModo();
 
 /* ===== escolher quais imagens gerar ===== */
 const BASE_P=[['original','Original'],['caixa','Com a caixa'],['caixa_sozinha','Caixa sozinha'],['aquarela','Aquarela'],['notas','Notas (computador e celular)'],['sensory_campaign','Campanha sensorial']];
-const BASE_M=[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],['criativa0','Criativa'],['recorte0','Recortada'],['comousar','Como usar (passo a passo)']];
+const BASE_M=[['original','Foto principal'],['caixa','Caixa (só a caixa)'],['desenho','Desenho no papel'],['criativa0','Criativa'],['recorte0','Recortada'],['comousar','Como usar (passo a passo)']];
 const bases=()=>ehM()?BASE_M:BASE_P;
 const marcadas=()=>{const ok=new Set(bases().map(b=>b[0]));return (S.sel||[]).filter(t=>ok.has(t))};
 const desenhaEsc=()=>{if(!Array.isArray(S.sel))S.sel=bases().map(b=>b[0]);
@@ -329,7 +329,7 @@ benefits_icons:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="
 benefits_minimal:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#f6f1ea"/><path d="M60 98L118 80V120H40z" fill="#e6ddd2"/><rect x="38" y="14" width="44" height="4" rx="2" fill="#8a7b74"/><rect x="52" y="44" width="16" height="54" rx="6" fill="#c98b9a"/><rect x="54" y="38" width="12" height="8" rx="3" fill="#7a6a64"/>${[[20,46],[16,76],[100,46],[104,76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#7a6a64" stroke-width="1.2"/><path d="M${x<60?x+7:x-7} ${y}L${x<60?46:74} ${y+4}" stroke="#7a6a64" stroke-width="1" stroke-dasharray="2 2"/><rect x="${x-10}" y="${y+9}" width="20" height="2.5" rx="1" fill="#9a8b84"/>`).join('')}</svg>`,
 benefits_demonstration:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#f3d9d4"/><path d="M14 64c14-16 30-20 40-14 4 2 8 2 12 0 10-6 26-2 40 14-14 20-30 28-46 28S28 84 14 64z" fill="#d9707f"/><path d="M14 64c22 6 70 6 92 0" stroke="#a84a5a" stroke-width="2" fill="none"/><rect x="92" y="18" width="12" height="44" rx="5" fill="#2a3a6b"/><rect x="10" y="12" width="56" height="6" rx="3" fill="#5b1424"/><rect x="10" y="96" width="44" height="9" rx="4.5" fill="#fff"/><rect x="10" y="108" width="36" height="8" rx="4" fill="#fff"/></svg>`,
 benefits_editorial:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#ece3d6"/><path d="M0 80Q40 66 120 84V120H0z" fill="#f7f1e8"/><rect x="52" y="42" width="16" height="52" rx="6" fill="#c98b9a"/><rect x="54" y="34" width="12" height="10" rx="3" fill="#2a3a6b"/><path d="M12 30q8-4 16 0t16 0M10 62q8-4 16 0t14 0M84 46q8-4 16 0t14 0" stroke="#3a2026" stroke-width="1.6" fill="none"/><path d="M40 34Q52 36 54 46M36 66Q46 70 52 72M86 52Q76 56 68 60" stroke="#3a2026" stroke-width="1.2" fill="none"/></svg>`};
-let BSEL=new Set(),BFMT='quadrado';
+let BSEL=new Set(),BFMT='4x5';
 const desenhaBenSel=()=>{$('#bms').innerHTML=BEN.map(([t,n,d])=>`<label class="bm${BSEL.has(t)?' on':''}"><input type="checkbox" data-bs="${t}" ${BSEL.has(t)?'checked':''}><span class="bmi">${MINI[t]}</span><b>${n}</b><small>${d}</small></label>`).join('');$('#bGera').textContent=`Gerar os selecionados (${BSEL.size})`;$('#bGera').disabled=!BSEL.size||rodando};
 document.addEventListener('change',e=>{const t=e.target.dataset?.bs;if(!t)return;e.target.checked?BSEL.add(t):BSEL.delete(t);desenhaBenSel()});
 const autoBen=()=>{const c=String(S.info?.categoria||'').toLowerCase(),d=S.info?.demonstracao||'';
@@ -388,7 +388,7 @@ S.img[t]=c.toDataURL('image/webp',.85)};
 
 /* gera um modelo de benefício */
 const umBen=async t=>{passo(t,'vai');delete S.erro[t];desenhaBen();
-try{const v=(S.bv[t]=(S.bv[t]??-1)+1);const r=await api('imagem',{tipo:t,modo:'maq',formato:BFMT,v,foto:S.foto,info:S.info});S.cham++;
+try{const v=(S.bv[t]=(S.bv[t]??-1)+1);BFMT='4x5';const r=await api('imagem',{tipo:t,modo:'maq',formato:BFMT,v,foto:S.foto,info:S.info});S.cham++;
  if(S.img[t]){(S.ver[t]||=[]).push({raw:S.raw[t],img:S.img[t],fmt:S.fmt[t]});S.ver[t]=S.ver[t].slice(-3)}
  S.raw[t]=await ajusta(r.imagem,BFMT);S.fmt[t]=BFMT;if(S.apr[t]===undefined)S.apr[t]=true;if(!S.ovl[t])S.ovl[t]=benPadrao(t);await compor(t);S.val[t]=null;if(r.aviso)S.erro[t+'_av']=r.aviso;passo(t,'ok');
  try{const vv=await api('validar',{tipo:t,modo:'maq',foto:S.foto,imagem:S.raw[t],info:S.info});S.cham++;S.val[t]=vv}catch{}}
