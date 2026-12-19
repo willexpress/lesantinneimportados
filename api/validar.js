@@ -1,19 +1,19 @@
 import { CFG, openai, autorizado, negar, dentroDoLimite, lerCorpo, responder, extrairJSON, erroAmigavel } from '../lib/comum.js';
-import { PROMPTS, preencher } from '../lib/prompts.js';
+import { PROMPTS, preencher, VALIDAR_MAQ, VALIDAR_BEN, preencherMaq } from '../lib/prompts.js';
 
 // Passo 3: confere uma imagem gerada contra a foto real. É um auxílio, não uma garantia.
 export default async function handler(req, res) {
   if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
   if (!autorizado(req)) return negar(res);
   try {
-    const { tipo, foto, imagem, info = {} } = await lerCorpo(req);
+    const { tipo, foto, imagem, info = {}, modo } = await lerCorpo(req);
     if (!foto || !imagem) return responder(res, 400, { erro: 'Faltam imagens para validar.' });
     if (CFG.mock) return responder(res, 200, { ok: true, problemas: [] });
     if (!dentroDoLimite(1)) return responder(res, 429, { erro: 'Limite de chamadas por hora atingido.' });
     const r = await openai().responses.create({
       model: CFG.visao,
       input: [{ role: 'user', content: [
-        { type: 'input_text', text: preencher(PROMPTS.validar, info, { tipo }) },
+        { type: 'input_text', text: modo === 'maq' ? preencherMaq(String(tipo).startsWith('benefits_') ? VALIDAR_BEN : VALIDAR_MAQ, info, { tipo }) : preencher(PROMPTS.validar, info, { tipo }) },
         { type: 'input_image', image_url: foto },
         { type: 'input_image', image_url: imagem },
       ] }],

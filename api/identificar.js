@@ -1,15 +1,22 @@
 import { CFG, openai, autorizado, negar, dentroDoLimite, lerCorpo, responder, extrairJSON, registrar, erroAmigavel } from '../lib/comum.js';
-import { IDENTIFICAR, preencher } from '../lib/prompts.js';
+import { IDENTIFICAR, preencher, IDENTIFICAR_MAQ, preencherMaq } from '../lib/prompts.js';
 
 // Passo 1: identifica o perfume na foto e busca as notas oficiais na internet.
 export default async function handler(req, res) {
   if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
   if (!autorizado(req)) return negar(res);
   try {
-    const { foto, marca = '', nome = '' } = await lerCorpo(req);
+    const { foto, marca = '', nome = '', modo } = await lerCorpo(req);
+    const maq = modo === 'maq';
     if (!foto) return responder(res, 400, { erro: 'Envie a foto do perfume.' });
     if (!dentroDoLimite(1)) return responder(res, 429, { erro: 'Limite de chamadas por hora atingido.' });
 
+    if (CFG.mock && maq) {
+      return responder(res, 200, { info: { marca: marca || 'Marca Teste', nome: nome || 'Produto Teste', cor: 'Rosa', categoria: 'gloss', confianca: 0.9,
+        foto_mostra_caixa: false, tema: 'Tema de teste', tema_en: 'test theme', cores: ['#f4c6d6', '#1d2a55'], embalagem_descricao: 'test', textura: 'glossy',
+        titulo_comercial: 'Brilho perolado que encanta', demonstracao: 'labios', beneficios: [{ texto: 'Brilho perolado', icone: 'brilho' }, { texto: 'Textura não pegajosa', icone: 'gota' }, { texto: 'Chaveiro com pingente', icone: 'coracao' }, { texto: 'Cabe na bolsa', icone: 'mao' }],
+        fontes: [], alertas: ['Modo de teste: nada foi enviado à OpenAI.'] } });
+    }
     if (CFG.mock) {
       return responder(res, 200, { info: {
         marca: marca || 'Marca Teste', nome: nome || 'Perfume Teste', versao: '', concentracao: 'Eau de Parfum',
@@ -24,15 +31,15 @@ export default async function handler(req, res) {
       model: CFG.visao,
       tools: [{ type: 'web_search' }],
       input: [{ role: 'user', content: [
-        { type: 'input_text', text: preencher(IDENTIFICAR, {}, { dica }) },
+        { type: 'input_text', text: maq ? preencherMaq(IDENTIFICAR_MAQ, {}, { dica }) : preencher(IDENTIFICAR, {}, { dica }) },
         { type: 'input_image', image_url: foto },
       ] }],
     });
     const info = extrairJSON(r.output_text || '');
     info.alertas ||= [];
-    if ((info.confianca ?? 0) < 0.7) info.alertas.unshift('A IA não tem certeza de qual perfume é. Confira marca, nome e versão antes de gerar.');
-    if (!(info.escolhidas || []).length) info.alertas.unshift('As notas oficiais não foram confirmadas. A aquarela e as notas ficam bloqueadas até você conferir.');
-    registrar('identificar', { perfume: `${info.marca} ${info.nome}`, confianca: info.confianca });
+    if ((info.confianca ?? 0) < 0.7) info.alertas.unshift(maq ? 'A IA não tem certeza de qual produto é. Confira marca, nome e cor antes de gerar.' : 'A IA não tem certeza de qual perfume é. Confira marca, nome e versão antes de gerar.');
+    if (!maq && !(info.escolhidas || []).length) info.alertas.unshift('As notas oficiais não foram confirmadas. A aquarela e as notas ficam bloqueadas até você conferir.');
+    registrar('identificar', { modo: maq ? 'maq' : 'perfume', perfume: `${info.marca} ${info.nome}`, confianca: info.confianca });
     return responder(res, 200, { info });
   } catch (e) {
     registrar('erro_identificar', { msg: e.message });
