@@ -24,7 +24,14 @@ export default async function handler(req, res) {
         lado: ['esq', 'dir', 'centro'].includes(b?.lado) ? b.lado : 'esq', posM: ['topo', 'meio', 'base'].includes(b?.posM) ? b.posM : 'base', alM: ['esq', 'dir', 'centro'].includes(b?.alM) ? b.alM : 'esq',
         tam: Math.min(160, Math.max(60, Math.round(Number(b?.tam) || 100))), tamM: Math.min(160, Math.max(60, Math.round(Number(b?.tamM) || 100))),
         oy: Math.min(45, Math.max(-45, Math.round(Number(b?.oy) || 0))), oyM: Math.min(45, Math.max(-45, Math.round(Number(b?.oyM) || 0))), tom: b?.tom === 'escuro' ? 'escuro' : 'claro', ativo: b?.ativo !== false,
-      })).filter(b => b.d);
+        // banner de produtos: fundo feito de cores + até 3 produtos recortados em movimento
+        tipo: b?.tipo === 'prod' ? 'prod' : 'img',
+        ...(b?.tipo === 'prod' ? {
+          c1: /^#[0-9a-f]{6}$/i.test(b?.c1) ? b.c1 : '#4a1020', c2: /^#[0-9a-f]{6}$/i.test(b?.c2) ? b.c2 : '#8e2a44',
+          est: ['degrade', 'luzes', 'palco'].includes(b?.est) ? b.est : 'degrade',
+          it: (Array.isArray(b?.it) ? b.it : []).slice(0, 3).map(x => ({ k: String(x?.k || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80), u: url(x?.u) })).filter(x => x.u),
+        } : {}),
+      })).filter(b => b.tipo === 'prod' ? b.it.length > 0 : b.d);
     }
     for (const ch of ['logoClaro', 'logoEscuro']) if (ch in c) { const s = String(c[ch] || '').trim(); limpo[ch] = /^(https:\/\/|\/)[^\s"'<>]+$/.test(s) ? s.slice(0, 600) : ''; }
     if ('decantOn' in c) limpo.decantOn = !!c.decantOn;

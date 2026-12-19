@@ -26,7 +26,7 @@ function podeConsultar(req) {
   return true;
 }
 // o que o cliente vê do próprio pedido (sem anotação interna)
-const publico = p => ({ codigo: p.codigo, status: p.status, criado: p.criado, total: p.total, itens: (p.itens || []).map(i => ({ m: i.m, n: i.n, k: i.k, ml: i.ml, v: i.v || '', preco: i.preco, sacola: i.sacola, cor: i.cor, decant: !!i.decant })), frete: p.resumo?.frete || 'a combinar', pagamento: p.resumo?.pagamento || '', sacolasPagas: p.resumo?.sacolasPagas || 0, precoSacola: p.resumo?.precoSacola || 0, entrega: [p.cliente?.endereco, p.cliente?.complemento, p.cliente?.bairro, p.cliente?.cidade, p.cliente?.uf].filter(Boolean).join(', ') });
+const publico = p => ({ codigo: p.codigo, status: p.status, criado: p.criado, total: p.total, itens: (p.itens || []).map(i => ({ m: i.m, n: i.n, k: i.k, ml: i.ml, v: i.v || '', preco: i.preco, sacola: i.sacola, cor: i.cor, decant: !!i.decant })), frete: p.resumo?.frete || 'a combinar', pagamento: p.resumo?.pagamento || '', sacolasPagas: p.resumo?.sacolasPagas || 0, precoSacola: p.resumo?.precoSacola || 0, entrega: p.cliente?.receber === 'retirada' ? 'Retirada na loja' : [p.cliente?.endereco, p.cliente?.complemento, p.cliente?.bairro, p.cliente?.cidade, p.cliente?.uf].filter(Boolean).join(', ') });
 const codigo = () => 'LS' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
 
 // POST público: a loja grava o pedido antes de abrir o WhatsApp.
@@ -75,12 +75,16 @@ export default async function handler(req, res) {
     // ---- novo pedido vindo da loja ----
     const cl = c.cliente || {};
     const fone = String(cl.fone || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
-    const cliente = { nome: txt(cl.nome, 80), fone, endereco: txt(cl.endereco, 160), bairro: txt(cl.bairro, 60), cidade: txt(cl.cidade, 60), uf: UFS.includes(String(cl.uf || '').toUpperCase()) ? String(cl.uf).toUpperCase() : '', complemento: txt(cl.complemento, 80), obs: txt(cl.obs, 300) };
+    const cliente = { nome: txt(cl.nome, 80), fone, endereco: txt(cl.endereco, 160), bairro: txt(cl.bairro, 60), cidade: txt(cl.cidade, 60), uf: UFS.includes(String(cl.uf || '').toUpperCase()) ? String(cl.uf).toUpperCase() : '', complemento: txt(cl.complemento, 80), obs: txt(cl.obs, 300), receber: cl.receber === 'retirada' ? 'retirada' : 'entrega' };
     if (cliente.nome.length < 2) return responder(res, 400, { erro: 'Escreva seu nome.' });
     if (!/^\d{10,11}$/.test(fone)) return responder(res, 400, { erro: 'Escreva um WhatsApp com DDD, só números.' });
-    if (cliente.endereco.length < 4) return responder(res, 400, { erro: 'Escreva o endereço de entrega.' });
-    if (cliente.cidade.length < 2) return responder(res, 400, { erro: 'Escreva a cidade.' });
-    if (!cliente.uf) return responder(res, 400, { erro: 'Escolha o estado.' });
+    // retirada na loja: não precisa de endereço
+    if (cliente.receber === 'retirada') { cliente.endereco = ''; cliente.bairro = ''; cliente.complemento = ''; }
+    else {
+      if (cliente.endereco.length < 4) return responder(res, 400, { erro: 'Escreva o endereço de entrega.' });
+      if (cliente.cidade.length < 2) return responder(res, 400, { erro: 'Escreva a cidade.' });
+      if (!cliente.uf) return responder(res, 400, { erro: 'Escolha o estado.' });
+    }
     const pedidos = Array.isArray(c.itens) ? c.itens.slice(0, 40) : [];
     if (!pedidos.length) return responder(res, 400, { erro: 'A sacola está vazia.' });
     if (!podeCriar(req)) return responder(res, 429, { erro: 'Muitos pedidos seguidos. Tente de novo mais tarde ou fale no WhatsApp.' });
@@ -112,7 +116,7 @@ export default async function handler(req, res) {
     // maquiagem: a partir do valor a sacola é grátis; abaixo, só cobra se o cliente marcou a sacola
     const sacolasPagas = ganhou ? 0 : (sgv > 0 ? (Object.values(grupos).some(g => g.some(x => x.cor)) ? 1 : 0) : Object.values(grupos).filter(g => g.length < 3 && g.some(x => x.cor)).length);
     const total = Math.round((perfumes + sacolasPagas * precoSacola) * 100) / 100;
-    const resumo = { frete: cfg.freteGratis && perfumes >= cfg.freteGratis ? 'grátis' : 'a combinar', sacolas: Number(c.sacolas) || 0, sacolasPagas, precoSacola: sacolasPagas ? precoSacola : 0, perfumes };
+    const resumo = { frete: cliente.receber === 'retirada' ? 'retirada' : cfg.freteGratis && perfumes >= cfg.freteGratis ? 'grátis' : 'a combinar', receber: cliente.receber, sacolas: Number(c.sacolas) || 0, sacolasPagas, precoSacola: sacolasPagas ? precoSacola : 0, perfumes };
     const p = await criarPedido({ codigo: codigo(), cliente, itens, resumo, total });
     return responder(res, 200, { pedido: { codigo: p.codigo, total: p.total, itens, resumo }, whatsapp: cfg.whatsapp, fone });
   } catch (e) { return falha(res, e); }

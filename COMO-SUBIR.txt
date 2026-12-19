@@ -1,0 +1,12 @@
+Le'Santinne Maquiagem: atualização
+
+No GitHub, no repositório do site de maquiagem, suba cada arquivo desta pasta
+no MESMO lugar (mesma pasta) e clique em Commit changes.
+Os arquivos substituem os antigos. Nada no banco de dados é apagado.
+
+api/          -> config.js, pedidos.js
+lib/          -> banco.js
+public/       -> index.html
+public/admin/ -> index.html
+
+A Vercel publica sozinha em cerca de 1 minuto.
