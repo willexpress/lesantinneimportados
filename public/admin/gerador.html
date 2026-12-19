@@ -120,7 +120,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px;display:grid
 <section class="cd" id="benSec" style="display:grid;gap:14px" hidden><h2 style="font-size:24px">Imagens de benefícios</h2>
 <p class="sf" style="margin:0">Marque um ou mais modelos. A IA faz só a fotografia; os textos, ícones e setas são colocados depois por aqui, com a ortografia certa, e você pode editar sem gerar de novo. Os benefícios vêm da pesquisa no site da marca: nada é inventado.</p>
 <div class="bms" id="bms"></div>
-<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label hidden style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1536 × 1536</option><option value="4x5" selected>Vertical 4:5 · 1200 × 1500</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
+<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label hidden style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1080 × 1080</option><option value="4x5" selected>Vertical 4:5 · 1080 × 1350</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
 <p class="sf" id="bMsg" role="status" style="margin:0"></p>
 <div id="bres" hidden style="display:grid;gap:12px"><div class="bgl" id="bgl"></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="bt" id="bPub" disabled>Publicar as aprovadas no produto</button><span class="sf">Nada é publicado sozinho: as imagens só vão para a galeria do produto quando você clicar aqui (ou em "Salvar no produto", lá embaixo). Desmarque "Aprovada" nas que não quiser.</span></div></div>
@@ -322,7 +322,7 @@ const BEN=[
 ['benefits_demonstration','Demonstração de aplicação','Mostra o produto aplicado (lábios, pele, olhos…), com o produto na foto.'],
 ['benefits_editorial','Editorial manuscrito','Foto editorial em tecido ou pedra, com anotações à mão e setinhas.']];
 const BEN_N={benefits_icons:[3,5],benefits_minimal:[3,5],benefits_demonstration:[2,4],benefits_editorial:[3,5]};
-const FMT={quadrado:{w:1536,h:1536,n:'Quadrado 1536 × 1536'},'4x5':{w:1200,h:1500,n:'Vertical 4:5 · 1200 × 1500'},'9x16':{w:1080,h:1920,n:'Vertical 9:16 · 1080 × 1920'}};
+const FMT={quadrado:{w:1080,h:1080,n:'Quadrado 1080 × 1080'},'4x5':{w:1080,h:1350,n:'Vertical 4:5 · 1080 × 1350'},'9x16':{w:1080,h:1920,n:'Vertical 9:16 · 1080 × 1920'}};
 const ehB=t=>/^benefits_/.test(t);
 const MINI={
 benefits_icons:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#e7b6c3"/><rect x="34" y="12" width="52" height="7" rx="3" fill="#fff"/><rect x="51" y="34" width="18" height="64" rx="7" fill="#2a3a6b"/><rect x="53" y="28" width="14" height="10" rx="3" fill="#d6b25e"/>${[[18,44],[18,76],[102,44],[102,76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#fff"/><path d="M${x<60?x+8:x-8} ${y}Q${x<60?40:80} ${y-8} ${x<60?48:72} ${y-2}" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="${x-12}" y="${y+11}" width="24" height="3" rx="1.5" fill="#fff"/>`).join('')}</svg>`,
@@ -457,6 +457,7 @@ if(x1>x0&&y1>y0){const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.h
 return c.toDataURL('image/webp',.88)};
 $('#sb').onclick=async()=>{const k=$('#sp').value,msg=$('#msgS');msg.textContent='';const sel=$$('#sm input:checked').map(i=>i.dataset.t);
 if(!k){msg.textContent='Escolha o produto.';return}if(!sel.length){msg.textContent='Marque pelo menos uma imagem.';return}
+{const vel=[];for(const t of sel.filter(ehB)){try{const i=await carregaImg(S.img[t]);if(Math.abs(i.width/i.height-.8)>.02)vel.push((BEN.find(x=>x[0]==t)||[,t])[1])}catch{}}if(vel.length){msg.textContent=`Estas imagens de benefícios foram feitas no formato antigo e não preenchem a foto do site: ${vel.join(', ')}. Clique em “Refazer” em cada uma (agora sai em 4:5) e depois publique.`;return}}
 const b=$('#sb'),novo=k=='__novo',kk=novo?slug().slice(0,40):k,urls={};b.disabled=true;
 try{const M=ehM();for(const t of sel){const[,campo,nome]=mapa().find(m=>m[0]==t);b.textContent=`Enviando: ${nome.toLowerCase()}…`;const img=await paraWebp(S.img[t],{max:ehB(t)?1920:1600,tirarFundo:M?t.startsWith('recorte'):(t=='original'||t=='caixa_sozinha')&&$('#tf').checked});const u=(await api('upload',{k:kk,campo:campo=='fx'?'extra':campo=='bf'?'beneficio':campo,imagem:img})).url;if(campo=='fx'||campo=='bf'||(M&&campo=='rc'))(urls[campo]||=[]).push(u);else urls[campo]=u}
 if(novo){if(parent!==window){parent.postMessage({tipo:'novoProduto',k:kk,info:S.info,urls},location.origin);msg.textContent='Imagens enviadas. Complete o cadastro (tamanhos e preços) na tela que abriu e clique em Salvar.'}else msg.textContent='Imagens enviadas, mas para cadastrar um produto novo abra o gerador pelo painel (/admin).'}
