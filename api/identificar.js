@@ -1,12 +1,15 @@
 import { CFG, openai, autorizado, negar, dentroDoLimite, lerCorpo, responder, extrairJSON, registrar, erroAmigavel } from '../lib/comum.js';
 import { IDENTIFICAR, preencher, IDENTIFICAR_MAQ, preencherMaq } from '../lib/prompts.js';
+import { cores } from '../lib/cores.js';
 
 // Passo 1: identifica o perfume na foto e busca as notas oficiais na internet.
 export default async function handler(req, res) {
   if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
   if (!autorizado(req)) return negar(res);
   try {
-    const { foto, marca = '', nome = '', modo } = await lerCorpo(req);
+    const corpo = await lerCorpo(req);
+    if (corpo.acao === 'cores') return responder(res, 200, await cores(corpo));
+    const { foto, marca = '', nome = '', modo } = corpo;
     const maq = modo === 'maq';
     if (!foto) return responder(res, 400, { erro: 'Envie a foto do perfume.' });
     if (!dentroDoLimite(1)) return responder(res, 429, { erro: 'Limite de chamadas por hora atingido.' });
@@ -46,3 +49,4 @@ export default async function handler(req, res) {
     return responder(res, 500, { erro: erroAmigavel(e) });
   }
 }
+
