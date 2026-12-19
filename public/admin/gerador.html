@@ -120,7 +120,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px;display:grid
 <section class="cd" id="benSec" style="display:grid;gap:14px" hidden><h2 style="font-size:24px">Imagens de benefícios</h2>
 <p class="sf" style="margin:0">Marque um ou mais modelos. A IA faz só a fotografia; os textos, ícones e setas são colocados depois por aqui, com a ortografia certa, e você pode editar sem gerar de novo. Os benefícios vêm da pesquisa no site da marca: nada é inventado.</p>
 <div class="bms" id="bms"></div>
-<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1536 × 1536</option><option value="4x5" selected>Vertical 4:5 · 1200 × 1500</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
+<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label hidden style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1536 × 1536</option><option value="4x5" selected>Vertical 4:5 · 1200 × 1500</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
 <p class="sf" id="bMsg" role="status" style="margin:0"></p>
 <div id="bres" hidden style="display:grid;gap:12px"><div class="bgl" id="bgl"></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="bt" id="bPub" disabled>Publicar as aprovadas no produto</button><span class="sf">Nada é publicado sozinho: as imagens só vão para a galeria do produto quando você clicar aqui (ou em "Salvar no produto", lá embaixo). Desmarque "Aprovada" nas que não quiser.</span></div></div>
@@ -414,7 +414,7 @@ const linhaB=x=>`<div class="bli"><input type="text" value="${esc(x.texto||'')}"
 $('#bgl').addEventListener('change',e=>{const t=e.target.dataset.apr;if(t){S.apr[t]=e.target.checked;salva();desenhaBen();montaSalvar()}});
 $('#bgl').addEventListener('click',async e=>{const b=e.target.closest('button,img[data-zoom]');if(!b)return;const d=b.dataset;
 if(d.zoom){$('#zImg').src=S.img[d.zoom];$('#zoom').showModal();return}
-if(d.brf){BFMT=S.fmt[d.brf]||BFMT;geraBen([d.brf]);return}
+if(d.brf){BFMT='4x5';geraBen([d.brf]);return}
 if(d.bdl){const a=document.createElement('a');a.href=S.img[d.bdl];a.download=`${slug()}-${d.bdl.replace('benefits_','beneficios-')}.webp`;document.body.append(a);a.click();a.remove();return}
 if(d.bvo){const p=S.ver[d.bvo].pop();S.raw[d.bvo]=p.raw;S.img[d.bvo]=p.img;S.fmt[d.bvo]=p.fmt;S.val[d.bvo]=null;salva();desenhaBen();return}
 if(d.bed){const f=$('#bed-'+d.bed);f.hidden=!f.hidden;return}
