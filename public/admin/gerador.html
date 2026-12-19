@@ -168,7 +168,7 @@ let S={foto:'',fotoCaixa:'',info:null,img:{},ver:{},val:{},erro:{},cham:0,modo:'
 const PERFG=['grife','arabe','nacional'],ANG=['de frente','em ângulo','aberta','de lado'];
 const ehM=()=>S.modo!='perf',ehMP=p=>!PERFG.includes(p.g);
 const base=t=>t.replace(/\d+$/,''),idx=t=>+((t.match(/\d+$/)||[0])[0]);
-const tiposM=()=>[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],...Array.from({length:S.nCri||1},(_,i)=>['criativa'+i,'Criativa '+(i+1)]),...Array.from({length:S.nRec||1},(_,i)=>['recorte'+i,`Recortada ${i+1} (${ANG[i%4]})`])];
+const tiposM=()=>[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],...Array.from({length:S.nCri||1},(_,i)=>['criativa'+i,'Criativa '+(i+1)]),...Array.from({length:S.nRec||1},(_,i)=>['recorte'+i,`Recortada ${i+1} (${ANG[i%4]})`]),['ocasioes','Ocasiões de uso (computador)'],['ocasioes_m','Ocasiões de uso (celular)']];
 const tipos=()=>ehM()?tiposM():TIPOS;
 const aplicaModo=()=>{const m=ehM();if($('#benSec'))$('#benSec').hidden=!m;document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.md=='maq')==m));
 $('#mdTx').textContent=m?'Maquiagem: foto principal, com a caixa, desenho, criativas com o tema do produto e recortadas.':'Perfume: original, com a caixa, caixa sozinha, aquarela, notas e campanha sensorial.';
@@ -217,34 +217,35 @@ $('#idn').innerHTML=`<h2 style="font-size:24px">${esc(n.marca)} ${esc(n.nome)}</
 <dl><dt>Categoria</dt><dd>${esc(n.categoria)||'—'}</dd><dt>Certeza da IA</dt><dd>${c}%</dd><dt>Caixa na foto</dt><dd>${n.foto_mostra_caixa?'sim':'não'}</dd>${(n.cores||[]).length?`<dt>Cores</dt><dd>${n.cores.map(h=>`<span title="${esc(h)}" style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(h)?h:'#ccc'};box-shadow:0 0 0 1px #0002;margin-right:4px;vertical-align:-3px"></span>`).join('')}</dd>`:''}</dl>
 ${(n.alertas||[]).length?`<div class="al">${n.alertas.map(a=>`<p>${esc(a)}</p>`).join('')}</div>`:''}
 <div><label for="cr">Cor / tom</label><input type="text" id="cr" value="${esc(n.cor)}" placeholder="Rosa perolado"></div>
+<div><label for="ocx">Ocasiões de uso (frase que aparece na página)</label><input type="text" id="ocx" maxlength="300" value="${esc(n.ocasioes_texto)}" placeholder="Vai do dia a dia ao jantar"></div>
 <div><label for="tm">Tema do produto (usado nas imagens criativas e no desenho)</label><textarea id="tm" class="tm" placeholder="Coleção Bridgerton: era regencial, flores, pérolas, tons pastel">${esc(n.tema)}</textarea></div>
 ${(n.fontes||[]).length?`<p class="sf" style="margin:0">Fontes: ${n.fontes.slice(0,4).map(u=>{let h=u;try{h=new URL(u,location).hostname}catch{}return`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`}).join(', ')}</p>`:''}
 <div><button class="bt" id="seg">Está certo, gerar as imagens</button></div>`;
 $('#seg').onclick=()=>{leNotas();$('#seg').hidden=true;gera()}};
-const leNotas=()=>{if(ehM()){if(!S.info||!$('#tm'))return;const t=$('#tm').value.trim();if(t!==(S.info.tema||'')){S.info.tema=t;S.info.tema_en=t}S.info.cor=$('#cr').value.trim();salva();return}if(!S.info||!$('#np0'))return;const L=['topo','coracao','fundo'];S.info.escolhidas=[0,1,2].map(i=>({pt:$('#np'+i).value.trim(),en:$('#ne'+i).value.trim()||$('#np'+i).value.trim(),camada:L[i]})).filter(n=>n.pt);salva()};
+const leNotas=()=>{if(ehM()){if(!S.info||!$('#tm'))return;const t=$('#tm').value.trim();if(t!==(S.info.tema||'')){S.info.tema=t;S.info.tema_en=t}S.info.cor=$('#cr').value.trim();if($('#ocx'))S.info.ocasioes_texto=$('#ocx').value.trim();salva();return}if(!S.info||!$('#np0'))return;const L=['topo','coracao','fundo'];S.info.escolhidas=[0,1,2].map(i=>({pt:$('#np'+i).value.trim(),en:$('#ne'+i).value.trim()||$('#np'+i).value.trim(),camada:L[i]})).filter(n=>n.pt);salva()};
 
 /* galeria */
 const slug=()=>((S.info?[S.info.marca,S.info.nome,S.info.versao].filter(Boolean).join(' '):'perfume').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'perfume');
 const nomeArq=t=>`${slug()}-${{original:'original',caixa:'caixa',caixa_sozinha:'caixa-sozinha',aquarela:'aquarela',notas:'notas-desktop',mobile:'notas-mobile',sensory_campaign:'campanha-sensorial'}[t]||t}.webp`;
 const desenha=()=>{$('#res').hidden=false;$('#gl').innerHTML=tipos().map(([t,n])=>{const u=S.img[t],v=S.val[t],e=S.erro[t],vs=(S.ver[t]||[]).length;return`<article class="im ${t=='mobile'?'mob':''}"><div class="vw">${u?`<img src="${u}" alt="${esc(n)}">`:`<span class="sf">${e?'Não gerada':'Aguardando'}</span>`}</div><div class="tx"><h3>${esc(n)}</h3>
 ${e?`<p class="st er" style="margin:0">${esc(e)}</p>`:''}${v?`<p class="st ${v.ok?'ok':'er'}" style="margin:0">${v.ok?'Conferida: nenhum problema visto.':'Conferir: '+esc(v.problemas.join(' · '))}</p>`:''}
-<div class="ac">${t!='mobile'?`<button class="bt s p" data-r="${t}" ${rodando?'disabled':''}>${u?'Refazer':'Gerar'}</button>`:''}${(t=='caixa'||t=='caixa_sozinha')&&!u?`<button class="bt s p" data-bcx ${rodando?'disabled':''}>Buscar a caixa na internet</button><button class="bt s p" data-cx>${S.fotoCaixa?'Trocar foto da caixa':'Enviar foto da caixa'}</button>`:''}${u?`<button class="bt s p" data-b="${t}">Baixar</button>`:''}${vs?`<button class="bt s p" data-v="${t}" ${rodando?'disabled':''}>Voltar à anterior</button>`:''}</div></div></article>`}).join('');
+<div class="ac">${t!='mobile'&&t!='ocasioes_m'?`<button class="bt s p" data-r="${t}" ${rodando?'disabled':''}>${u?'Refazer':'Gerar'}</button>`:''}${(t=='caixa'||t=='caixa_sozinha')&&!u?`<button class="bt s p" data-bcx ${rodando?'disabled':''}>Buscar a caixa na internet</button><button class="bt s p" data-cx>${S.fotoCaixa?'Trocar foto da caixa':'Enviar foto da caixa'}</button>`:''}${u?`<button class="bt s p" data-b="${t}">Baixar</button>`:''}${vs?`<button class="bt s p" data-v="${t}" ${rodando?'disabled':''}>Voltar à anterior</button>`:''}</div></div></article>`}).join('');
 desenhaEsc();if(ehM())desenhaBen();$('#zip').disabled=!Object.keys(S.img).length||rodando;$('#mais').hidden=!(ehM()&&Object.keys(S.img).length);$('#maisC').disabled=$('#maisR').disabled=rodando;montaSalvar()};
-$('#gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-cx')){$('#f2').click();return}if(b.hasAttribute('data-bcx')){(async()=>{if(await puxaCaixa(true)){leNotas();gera(['caixa','caixa_sozinha'].filter(t=>!S.img[t]&&tipos().some(x=>x[0]==t)))}})();return}if(b.dataset.r)refaz(b.dataset.r);if(b.dataset.b)baixa(b.dataset.b);if(b.dataset.v){const t=b.dataset.v;S.img[t]=S.ver[t].pop();S.val[t]=null;if(t=='notas')fazMobile();salva();desenha()}};
+$('#gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-cx')){$('#f2').click();return}if(b.hasAttribute('data-bcx')){(async()=>{if(await puxaCaixa(true)){leNotas();gera(['caixa','caixa_sozinha'].filter(t=>!S.img[t]&&tipos().some(x=>x[0]==t)))}})();return}if(b.dataset.r)refaz(b.dataset.r);if(b.dataset.b)baixa(b.dataset.b);if(b.dataset.v){const t=b.dataset.v;S.img[t]=S.ver[t].pop();S.val[t]=null;if(t=='notas')fazMobile();if(t=='ocasioes')fazMobile('ocasioes','ocasioes_m').then(desenha);salva();desenha()}};
 const baixa=t=>{const a=document.createElement('a');a.href=S.img[t];a.download=nomeArq(t);document.body.append(a);a.click();a.remove()};
 $('#zip').onclick=async()=>{const z=new JSZip();for(const[t]of [...tipos(),...BEN])if(S.img[t])z.file(nomeArq(t),S.img[t].split(',')[1],{base64:true});const b=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=slug()+'-imagens.zip';document.body.append(a);a.click();a.remove()};
 
 /* notas para celular: corta a de computador em 3 quadrados e empilha (sem chamar a OpenAI) */
-const fazMobile=()=>new Promise(ok=>{if(!S.img.notas)return ok();const i=new Image;i.onload=()=>{const q=Math.round(i.width/3),h=i.height,c=document.createElement('canvas');c.width=q;c.height=h*3;const x=c.getContext('2d');for(let k=0;k<3;k++)x.drawImage(i,k*q,0,q,h,0,k*h,q,h);S.img.mobile=c.toDataURL('image/webp',.92);ok()};i.src=S.img.notas});
+const fazMobile=(de='notas',para='mobile')=>new Promise(ok=>{if(!S.img[de])return ok();const i=new Image;i.onload=()=>{const q=Math.round(i.width/3),h=i.height,c=document.createElement('canvas');c.width=q;c.height=h*3;const x=c.getContext('2d');for(let k=0;k<3;k++)x.drawImage(i,k*q,0,q,h,0,k*h,q,h);S.img[para]=c.toDataURL('image/webp',.92);ok()};i.src=S.img[de]});
 
 /* gera uma imagem; uma falha não apaga as outras */
 const umaImagem=async t=>{passo(t,'vai');delete S.erro[t];desenha();
 try{const m=ehM();const r=await api('imagem',{tipo:m?base(t):t,v:m?idx(t):undefined,modo:m?'maq':undefined,foto:S.foto,fotoCaixa:S.fotoCaixa||undefined,info:S.info});S.cham++;if(S.img[t]){(S.ver[t]||=[]).push(S.img[t]);S.ver[t]=S.ver[t].slice(-3)}S.img[t]=r.imagem;S.val[t]=null;passo(t,'ok');
-if(t=='notas'){passo('mobile','vai');await fazMobile();passo('mobile','ok')}
+if(t=='notas'){passo('mobile','vai');await fazMobile();passo('mobile','ok')}if(t=='ocasioes'){await fazMobile('ocasioes','ocasioes_m');passo('ocasioes_m','ok')}
 try{const v=await api('validar',{tipo:m?base(t):t,modo:m?'maq':undefined,foto:S.foto,imagem:r.imagem,info:S.info});S.cham++;S.val[t]=v}catch{}}
 catch(e){S.erro[t]=e.message;passo(t,e.status==422?'pula':'er');if(t=='notas')passo('mobile','pula')}
 await salva();desenha()};
-const pendentes=()=>ehM()?tiposM().map(x=>x[0]).filter(t=>!S.img[t]):['original','caixa','caixa_sozinha','aquarela','notas','sensory_campaign'].filter(t=>!S.img[t]);
+const pendentes=()=>ehM()?tiposM().map(x=>x[0]).filter(t=>t!='ocasioes_m'&&!S.img[t]):['original','caixa','caixa_sozinha','aquarela','notas','sensory_campaign'].filter(t=>!S.img[t]);
 
 const gera=async(lista)=>{if(rodando)return;rodando=true;$('#gerar').disabled=true;$('#cont').hidden=true;$('#msg').textContent='';desenha();
 try{
@@ -270,18 +271,18 @@ catch(e){$('#msg').textContent='Não consegui buscar a caixa: '+e.message;return
 
 /* ===== lista de perfumes da loja, com o que falta ===== */
 const CAMPO={original:'fr',caixa:'cf',caixa_sozinha:'cxi',aquarela:'desenho',notas:'ocd',mobile:'ocm',sensory_campaign:'camp'};
-const CAMPO_M={original:'fr',caixa:'cf',desenho:'desenho',criativa0:'camp',recorte0:'rc'};const tem=v=>Array.isArray(v)?v.length>0:!!v;
+const CAMPO_M={original:'fr',caixa:'cf',desenho:'desenho',criativa0:'camp',recorte0:'rc',ocasioes:'ocd'};const tem=v=>Array.isArray(v)?v.length>0:!!v;
 const faltam=k=>{const p=(PRODS||[]).find(x=>x.k==k);if(!p)return[];if(ehMP(p))return Object.keys(CAMPO_M).filter(t=>!tem(p[CAMPO_M[t]]));return['original','caixa','caixa_sozinha','aquarela','notas','sensory_campaign'].filter(t=>!p[CAMPO[t]]||(t=='notas'&&!p.ocm))};
 const nFalta=p=>ehMP(p)?Object.values(CAMPO_M).filter(c=>!tem(p[c])).length:Object.values(CAMPO).filter(c=>!p[c]).length;
 let LT='todos';
 let LF='falta';
 const montaLista=async()=>{if(!PRODS){try{await carregaProds()}catch(e){$('#lg').innerHTML=`<p class="sf">${esc(e.message)}</p>`;return}}
 const q=($('#bq').value||'').toLowerCase().trim();const L=PRODS.filter(p=>(LT=='todos'||(LT=='maq')==ehMP(p))&&(LF=='todos'||(LF=='falta'?nFalta(p):!nFalta(p)))&&(!q||(p.m+' '+p.n).toLowerCase().includes(q)));
-$('#lg').innerHTML=L.length?L.map(p=>{const n=nFalta(p);return`<button class="pc" data-k="${esc(p.k)}" aria-pressed="${S.alvo==p.k}"><img src="${esc(p.fr||'/img/frasco-'+p.k+'.webp')}" alt="" loading="lazy"><span><b>${esc(p.n)}</b><small>${esc(p.m)}</small><em class="${n?'':'ok'}">${n?`Faltam ${n} de ${ehMP(p)?5:7} imagens`:'Imagens completas'}</em></span></button>`}).join(''):`<p class="sf">${LF=='falta'?'Nenhum produto com imagens faltando.':'Nenhum produto encontrado.'}</p>`};
+$('#lg').innerHTML=L.length?L.map(p=>{const n=nFalta(p);return`<button class="pc" data-k="${esc(p.k)}" aria-pressed="${S.alvo==p.k}"><img src="${esc(p.fr||'/img/frasco-'+p.k+'.webp')}" alt="" loading="lazy"><span><b>${esc(p.n)}</b><small>${esc(p.m)}</small><em class="${n?'':'ok'}">${n?`Faltam ${n} de ${ehMP(p)?6:7} imagens`:'Imagens completas'}</em></span></button>`}).join(''):`<p class="sf">${LF=='falta'?'Nenhum produto com imagens faltando.':'Nenhum produto encontrado.'}</p>`};
 $('#bq').oninput=montaLista;
 $('#lista').addEventListener('click',e=>{const lt=e.target.closest('[data-lt]');if(lt){LT=lt.dataset.lt;$$('[data-lt]').forEach(b=>b.setAttribute('aria-pressed',b==lt));montaLista()}const f=e.target.closest('[data-lf]');if(f){LF=f.dataset.lf;$$('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',b==f));montaLista()}const c=e.target.closest('.pc');if(c)escolhe(c.dataset.k)});
 const urlParaFoto=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Foto não encontrada.');return reduz(await r.blob())};
-const NOMES={desenho:'desenho',criativa0:'criativa',recorte0:'recortada',original:'foto principal',caixa:'com a caixa',caixa_sozinha:'caixa sozinha',aquarela:'aquarela',notas:'notas',sensory_campaign:'campanha sensorial'};
+const NOMES={ocasioes:'ocasiões de uso',desenho:'desenho',criativa0:'criativa',recorte0:'recortada',original:'foto principal',caixa:'com a caixa',caixa_sozinha:'caixa sozinha',aquarela:'aquarela',notas:'notas',sensory_campaign:'campanha sensorial'};
 const rotulo=()=>{const n=marcadas().length;$('#gerar').textContent=n?`Gerar as marcadas (${n})`:'Marque as imagens';};
 const mostraAlvo=()=>{const p=(PRODS||[]).find(x=>x.k==S.alvo),a=$('#alvo');if(!p){a.hidden=true;$('#soL').hidden=true;rotulo();return}const f=faltam(p.k);
 a.hidden=false;a.innerHTML=`<span>Gerando para <b>${esc(p.m)} · ${esc(p.n)}</b> (${ehMP(p)?'maquiagem':'perfume'}). ${f.length?'Falta: '+f.map(t=>NOMES[t]).join(', ')+'.':'Já tem todas as imagens.'} Para usar outra foto, arraste abaixo.</span><button class="bt s p" id="semAlvo">Trocar de produto</button>`;
@@ -304,7 +305,7 @@ aplicaModo();
 
 /* ===== escolher quais imagens gerar ===== */
 const BASE_P=[['original','Original'],['caixa','Com a caixa'],['caixa_sozinha','Caixa sozinha'],['aquarela','Aquarela'],['notas','Notas (computador e celular)'],['sensory_campaign','Campanha sensorial']];
-const BASE_M=[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],['criativa0','Criativa'],['recorte0','Recortada']];
+const BASE_M=[['original','Foto principal'],['caixa','Com a caixa'],['desenho','Desenho no papel'],['criativa0','Criativa'],['recorte0','Recortada'],['ocasioes','Ocasiões de uso']];
 const bases=()=>ehM()?BASE_M:BASE_P;
 const marcadas=()=>{const ok=new Set(bases().map(b=>b[0]));return (S.sel||[]).filter(t=>ok.has(t))};
 const desenhaEsc=()=>{if(!Array.isArray(S.sel))S.sel=bases().map(b=>b[0]);
@@ -433,7 +434,7 @@ desenhaBenSel();desenhaEsc();
 /* ===== salvar direto no produto da loja ===== */
 const $$=q=>[...document.querySelectorAll(q)];
 const MAPA=[['original','fr','Foto principal (frasco)'],['caixa','cf','Perfume com a caixa'],['caixa_sozinha','cxi','Caixa sozinha (sacola)'],['aquarela','desenho','Desenho no papel'],['notas','ocd','Notas (computador)'],['mobile','ocm','Notas (celular)'],['sensory_campaign','camp','Campanha sensorial']];
-const mapa=()=>ehM()?[...BEN.filter(([t])=>S.img[t]).map(([t,n])=>[t,'fx',n+' (galeria)'])].concat(tiposM().map(([t,n])=>[t,t=='original'?'fr':t=='caixa'?'cf':t=='desenho'?'desenho':t=='criativa0'?'camp':t.startsWith('criativa')?'fx':'rc',n+(t=='criativa0'?' (foto 3)':t.startsWith('criativa')?' (galeria)':t.startsWith('recorte')?' (sem fundo)':'')])).sort((a,b)=>ehB(a[0])-ehB(b[0])):MAPA;
+const mapa=()=>ehM()?[...BEN.filter(([t])=>S.img[t]).map(([t,n])=>[t,'bf',n+' (galeria)'])].concat(tiposM().map(([t,n])=>[t,t=='original'?'fr':t=='caixa'?'cf':t=='desenho'?'desenho':t=='criativa0'?'camp':t=='ocasioes'?'ocd':t=='ocasioes_m'?'ocm':t.startsWith('criativa')?'fx':'rc',n+(t=='criativa0'?' (foto 3)':t.startsWith('criativa')?' (galeria)':t.startsWith('recorte')?' (sem fundo)':'')])).sort((a,b)=>ehB(a[0])-ehB(b[0])):MAPA;
 let PRODS=null;
 const carregaProds=async()=>{const r=await fetch('/api/produtos?todos=1',{headers:{'x-senha':senha}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Não consegui ler os produtos da loja.');PRODS=j.produtos;return PRODS};
 const montaSalvar=async()=>{const box=$('#salvar');if(!Object.keys(S.img).length||rodando){box.hidden=true;return}box.hidden=false;
@@ -457,9 +458,9 @@ return c.toDataURL('image/webp',.88)};
 $('#sb').onclick=async()=>{const k=$('#sp').value,msg=$('#msgS');msg.textContent='';const sel=$$('#sm input:checked').map(i=>i.dataset.t);
 if(!k){msg.textContent='Escolha o produto.';return}if(!sel.length){msg.textContent='Marque pelo menos uma imagem.';return}
 const b=$('#sb'),novo=k=='__novo',kk=novo?slug().slice(0,40):k,urls={};b.disabled=true;
-try{const M=ehM();for(const t of sel){const[,campo,nome]=mapa().find(m=>m[0]==t);b.textContent=`Enviando: ${nome.toLowerCase()}…`;const img=await paraWebp(S.img[t],{max:ehB(t)?1920:1600,tirarFundo:M?t.startsWith('recorte'):(t=='original'||t=='caixa_sozinha')&&$('#tf').checked});const u=(await api('upload',{k:kk,campo:campo=='fx'?'extra':campo,imagem:img})).url;if(campo=='fx'||(M&&campo=='rc'))(urls[campo]||=[]).push(u);else urls[campo]=u}
+try{const M=ehM();for(const t of sel){const[,campo,nome]=mapa().find(m=>m[0]==t);b.textContent=`Enviando: ${nome.toLowerCase()}…`;const img=await paraWebp(S.img[t],{max:ehB(t)?1920:1600,tirarFundo:M?t.startsWith('recorte'):(t=='original'||t=='caixa_sozinha')&&$('#tf').checked});const u=(await api('upload',{k:kk,campo:campo=='fx'?'extra':campo=='bf'?'beneficio':campo,imagem:img})).url;if(campo=='fx'||campo=='bf'||(M&&campo=='rc'))(urls[campo]||=[]).push(u);else urls[campo]=u}
 if(novo){if(parent!==window){parent.postMessage({tipo:'novoProduto',k:kk,info:S.info,urls},location.origin);msg.textContent='Imagens enviadas. Complete o cadastro (tamanhos e preços) na tela que abriu e clique em Salvar.'}else msg.textContent='Imagens enviadas, mas para cadastrar um produto novo abra o gerador pelo painel (/admin).'}
-else{const p=PRODS.find(x=>x.k==k);if(urls.fx)urls.fx=[...new Set([...(p.fx||[]),...urls.fx])].slice(-12);const r=await api('produtos',{acao:'salvar',produto:{...p,...urls}});Object.assign(p,r.produto);montaLista();mostraAlvo();msg.textContent=`Pronto: as imagens já estão no ${p.n}. A loja mostra em até 1 minuto.`;if(parent!==window)parent.postMessage({tipo:'produtoAtualizado',k},location.origin)}}
+else{const p=PRODS.find(x=>x.k==k);if(M&&urls.ocd&&S.info?.ocasioes_texto&&!p.oc)urls.oc=S.info.ocasioes_texto;if(urls.fx)urls.fx=[...new Set([...(p.fx||[]),...urls.fx])].slice(-12);if(urls.bf)urls.bf=[...new Set([...(p.bf||[]),...urls.bf])].slice(-8);const r=await api('produtos',{acao:'salvar',produto:{...p,...urls}});Object.assign(p,r.produto);montaLista();mostraAlvo();msg.textContent=`Pronto: as imagens já estão no ${p.n}. A loja mostra em até 1 minuto.`;if(parent!==window)parent.postMessage({tipo:'produtoAtualizado',k},location.origin)}}
 catch(e){msg.textContent=e.message}finally{b.disabled=false;b.textContent='Salvar no produto'}};
 
 }
