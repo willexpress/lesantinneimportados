@@ -436,7 +436,7 @@ const h=b.closest('.mqb')||b;if(!cal&&matchMedia('(hover:hover)').matches){h.add
 <div class="sgc"><p class="sgey">Sacola presenteável</p><h2 id="sgt">O presente já sai pronto da loja</h2>
 <p class="sgld">Nada de correr atrás de embrulho. Seus produtos chegam numa sacola de papel pardo com alça e o selo da loja: é só entregar e ver a cara de quem ganhou.</p>
 <ul class="sgl"><li><b>Grátis a partir de <span data-sgv>R$ 199,00</span></b><span>Enquanto você escolhe, seus produtos vão na cesta. Chegou no valor, eles vão para a sacola de presente.</span></li>
-<li><b><span data-cx>R$ 12,00</span> em pedidos menores</b><span>Quer a sacola mesmo abaixo do valor? É só marcar na cesta.</span></li>
+<li><b><span data-cx>R$ 12,00</span> em pedidos menores</b><span>Quer a sacola mesmo abaixo do valor? É só marcar ao finalizar o pedido.</span></li>
 <li><b>Creme ou bordô</b><span>Escolha a cor que combina com quem vai ganhar.</span></li>
 <li><b>Até 3 produtos por sacola</b><span>Com mais produtos, o pedido segue em mais de uma sacola.</span></li></ul>
 <div class="ac"><a class="bt" href="#caixa">Montar minha cesta</a><a class="bt s" href="#catalogo">Ver produtos</a></div></div></div></section>
@@ -779,7 +779,7 @@ XBASE=t;$('#pd').innerHTML=`<form id="pdf" class="pdf" novalidate><h3>Finalizar 
 <div class="pdl"><label>Cidade<input name="cidade" autocomplete="address-level2" required value="${e(c.cidade)}"></label><label>Estado<select name="uf" autocomplete="address-level1" required><option value="">Escolha</option>${UFS.map(u=>`<option ${(c.uf||"GO")==u?"selected":""}>${u}</option>`).join("")}</select></label></div></div>
 ${cupCampo()}<label>Observação (opcional)<textarea name="obs" rows="2" placeholder="Ex.: é presente, entregar depois das 18h"></textarea></label>
 <p class="sf pdp">Seus dados são usados só para este pedido e para falar com você sobre ele.</p><p class="pde" id="pde" role="alert"></p>
-${typeof sacCk=='function'?sacCk():''}${typeof bumpHtml=='function'?bumpHtml():''}<div id="xres"></div><div class="ac"><button class="bt" id="pdb">Confirmar pedido</button><button type="button" class="bt s" data-a="fecha">Voltar</button></div></form>`;$('#pd').showModal();xRes()},
+${typeof sacCk=='function'?sacCk():''}${typeof bumpHtml=='function'?bumpHtml():''}${typeof empLinha=='function'?empLinha():''}<div id="xres"></div><div class="ac"><button class="bt" id="pdb">Confirmar pedido</button><button type="button" class="bt s" data-a="fecha">Voltar</button></div></form>`;$('#pd').showModal();xRes()},
 enviaPedido:async f=>{const d=Object.fromEntries(new FormData(f)),b=$('#pdb'),er=$('#pde');er.textContent='';
 if(String(d.nome).trim().length<2){er.textContent='Escreva seu nome.';return f.nome.focus()}if(!/^\d{10,11}$/.test(String(d.fone).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''))){er.textContent='Escreva o WhatsApp com DDD.';return f.fone.focus()}const ret=d.receber=='retirada';if(!ret&&(CFG.fretes||[]).length&&(d.regiao==null||d.regiao==='')){er.textContent='Escolha o bairro ou região de entrega.';return f.regiao.focus()}if(!ret){if(String(d.endereco).trim().length<4){er.textContent='Escreva o endereço de entrega.';return f.endereco.focus()}if(String(d.cidade).trim().length<2){er.textContent='Escreva a cidade.';return f.cidade.focus()}if(!d.uf){er.textContent='Escolha o estado.';return f.uf.focus()}}
 try{const{obs,...guarda}=d;localStorage.lsCli=JSON.stringify(guarda)}catch{}
@@ -1029,6 +1029,14 @@ Object.assign(A,{dcard(k,m){if(!dcOn(k))return;DCK=k;DCM=+m;dcJanela()},dcmt(m){
 /* decant também na janela de pôr na sacola/cesta */
 function dcNc(k){if(typeof dcOn!='function'||!dcOn(k))return'';const L=DML.filter(m=>dcp(k,m)>0);if(!L.length)return'';return`<div class="dnc"><p><b>Quer provar antes?</b> Leve um decant (à parte da cesta):</p><div class="dncb">${L.map(m=>`<button type="button" data-a="dcnc:${k}:${m}"><b>Decant ${m} ml</b><span>${R(dcp(k,m))}</span><em>+ Pôr</em></button>`).join('')}</div></div>`}
 Object.assign(A,{dcnc(k,m){const d=$('#nc');if(d&&d.open)d.close();A.dadd(k,+m)}});
+/* ===== dados da empresa (razão social, CNPJ, endereço): rodapé, pagamento e área do cliente ===== */
+function emp(){const e=(typeof CFG!='undefined'&&CFG.empresa)||{};return e.cnpj||e.razao?e:null}
+function empTxt(sep){const e=emp();if(!e)return'';return[e.razao,e.cnpj?'CNPJ '+e.cnpj:'',e.endereco].filter(Boolean).map(xe).join(sep||' · ')}
+function empLinha(){const t=empTxt();return t?`<p class="empl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Pagamento para <b>${t}</b></span></p>`:''}
+const empPoe=()=>{const t=empTxt();if(!t)return;const f=$('footer .fo');if(f&&!$('footer .empf'))f.insertAdjacentHTML('afterend',`<p class="empf">${t}</p>`);
+ $$('.ca .caw').forEach(w=>{if(!w.querySelector('.empc'))w.insertAdjacentHTML('beforeend',`<p class="empc">Loja: ${t}</p>`)});
+ const px=$('.xpx');if(px&&!px.querySelector('.empx'))px.insertAdjacentHTML('beforeend',`<p class="empx">Recebedor: ${t}</p>`)};
+new MutationObserver(()=>{clearTimeout(empPoe.t);empPoe.t=setTimeout(empPoe,60)}).observe(document.body,{childList:true,subtree:true});setTimeout(empPoe,300);
 Object.assign(A,{avaliar(){const d=$('#avd');d.innerHTML=`<form id="avf"><div class="ln"><h3>Avaliar minha compra</h3><button type="button" class="fx" data-a="fecha" aria-label="Fechar">×</button></div><fieldset class="ne"><legend>Sua nota</legend>${[5,4,3,2,1].map(k=>`<input type="radio" name="nota" id="n${k}" value="${k}" required><label for="n${k}" aria-label="${k} ${k>1?'estrelas':'estrela'}">★</label>`).join('')}</fieldset><label for="avn">Seu nome</label><input id="avn" name="nome" required autocomplete="name"><label for="avt">O que achou?</label><textarea id="avt" name="texto" rows="4" required></textarea><label for="avf1">Seu WhatsApp (opcional)</label><input id="avf1" name="fone" type="tel" inputmode="tel" placeholder="Para mostrar “Compra verificada”"><label for="avf2">Número do pedido (opcional)</label><input id="avf2" name="codigo" inputmode="numeric"><label for="avf3">Foto (opcional)</label><input id="avf3" name="foto" type="file" accept="image/*"><p class="pde" role="alert"></p><label style="font-weight:400;display:flex;gap:10px;align-items:center"><input type="checkbox" required style="width:22px;height:22px;flex:none;margin:0">Autorizo publicar minha avaliação no site</label><button class="bt" style="width:100%;margin-top:18px">Enviar avaliação</button></form>`;d.showModal()}});
 document.addEventListener('submit',e=>{if(e.target.id=='pdf'){e.preventDefault();return A.enviaPedido(e.target)}if(e.target.id!='avf')return;e.preventDefault();xEnviaAval(e.target)});
 const mostra=()=>{const n=CORC.find(c=>c[0]==cv)[1];$('#con').textContent=n;$('#cos').innerHTML=CORC.map(([k,m,c])=>`<button data-a="corv:${k}" style="--c:${c}" aria-label="${m}" title="${m}" aria-pressed="${k==cv}"></button>`).join('');$('#bof').innerHTML=`<figure><img src="img/fechada-${cv}.webp" width="900" height="630" alt="Sacola ${n.toLowerCase()} fechada com a tampa"><figcaption>Fechada<span>Com a tampa</span></figcaption></figure><figure><img src="img/aberta-${cv}.webp" width="1610" height="630" alt="Sacola ${n.toLowerCase()} aberta, com seis decants e a tampa ao lado"><figcaption>Aberta<span>Com os 6 decants e a tampa ao lado</span></figcaption></figure>`};
@@ -1243,5 +1251,12 @@ button[aria-pressed=true] .vcd{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 
 .sacof input{width:20px;height:20px;accent-color:var(--vi);margin:0}.sacof img{width:64px!important}.sacof>b{color:var(--in)!important}
 .sacco{display:flex;gap:8px;margin-top:8px}.sacco button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:19px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);font-weight:600;font-size:14px}
 .sacco button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--vi)}.sacco i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+</style>
+<style id="sgp-sbc">.sgp .sbc button{background:#fff;box-shadow:inset 0 0 0 1px var(--ln)}.sgp .sbc button[aria-pressed=true]{background:#fbf3ee;color:var(--vi);box-shadow:inset 0 0 0 2px var(--vi)}</style>
+<style id="emp-css">
+.empf{margin:18px auto 0;max-width:1240px;padding:14px max(5vw,16px) 0;border-top:1px solid #ffffff1f;font-size:13px;line-height:1.5;color:inherit;opacity:.78;text-align:center}
+.empl{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:12px;background:#f3f8f4;border:1px solid #d6e9dc;font-size:13.5px;color:#2b4a35;line-height:1.4}
+.empl svg{width:18px;height:18px;flex:none;fill:none;stroke:#2f7a4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.empc{margin:18px 0 0;font-size:13px;color:var(--sf);text-align:center}.empx{grid-column:1/-1;margin:4px 0 0;font-size:13px;color:var(--sf)}
 </style>
 </body></html>
