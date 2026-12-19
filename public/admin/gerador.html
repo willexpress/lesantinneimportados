@@ -120,7 +120,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px;display:grid
 <section class="cd" id="benSec" style="display:grid;gap:14px" hidden><h2 style="font-size:24px">Imagens de benefícios</h2>
 <p class="sf" style="margin:0">Marque um ou mais modelos. A IA faz só a fotografia; os textos, ícones e setas são colocados depois por aqui, com a ortografia certa, e você pode editar sem gerar de novo. Os benefícios vêm da pesquisa no site da marca: nada é inventado.</p>
 <div class="bms" id="bms"></div>
-<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1536 × 1536</option><option value="4x5">Vertical 4:5 · 1200 × 1500</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
+<div class="bctl"><button class="bt s p" id="bTodos">Selecionar todos</button><button class="bt s p" id="bAuto">Escolher o mais indicado</button><label style="display:flex;gap:8px;align-items:center;font-weight:600">Formato <select id="bFmt"><option value="quadrado">Quadrado 1536 × 1536</option><option value="4x5" selected>Vertical 4:5 · 1200 × 1500</option><option value="9x16">Vertical 9:16 · 1080 × 1920</option></select></label><button class="bt" id="bGera" disabled>Gerar os selecionados (0)</button></div>
 <p class="sf" id="bMsg" role="status" style="margin:0"></p>
 <div id="bres" hidden style="display:grid;gap:12px"><div class="bgl" id="bgl"></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="bt" id="bPub" disabled>Publicar as aprovadas no produto</button><span class="sf">Nada é publicado sozinho: as imagens só vão para a galeria do produto quando você clicar aqui (ou em "Salvar no produto", lá embaixo). Desmarque "Aprovada" nas que não quiser.</span></div></div>
@@ -236,7 +236,7 @@ const baixa=t=>{const a=document.createElement('a');a.href=S.img[t];a.download=n
 $('#zip').onclick=async()=>{const z=new JSZip();for(const[t]of [...tipos(),...BEN])if(S.img[t])z.file(nomeArq(t),S.img[t].split(',')[1],{base64:true});const b=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=slug()+'-imagens.zip';document.body.append(a);a.click();a.remove()};
 
 /* notas para celular: corta a de computador em 3 quadrados e empilha (sem chamar a OpenAI) */
-const fazMobile=(de='notas',para='mobile')=>new Promise(ok=>{if(!S.img[de])return ok();const i=new Image;i.onload=()=>{const q=Math.round(i.width/3),h=i.height,c=document.createElement('canvas');c.width=q;c.height=h*3;const x=c.getContext('2d');for(let k=0;k<3;k++)x.drawImage(i,k*q,0,q,h,0,k*h,q,h);S.img[para]=c.toDataURL('image/webp',.92);ok()};i.src=S.img[de]});
+const fazMobile=(de='notas',para='mobile')=>new Promise(ok=>{if(!S.img[de])return ok();const i=new Image;i.onload=()=>{const q=Math.round(i.width/3),h=i.height,c=document.createElement('canvas');c.width=q;c.height=h*3;const x=c.getContext('2d');for(let k=0;k<3;k++)x.drawImage(i,k*q,0,q,h,0,k*h,q,h);S.img[para]=c.toDataURL('image/webp',.85);ok()};i.src=S.img[de]});
 
 /* gera uma imagem; uma falha não apaga as outras */
 const umaImagem=async t=>{passo(t,'vai');delete S.erro[t];desenha();
@@ -384,7 +384,7 @@ else if(t=='benefits_editorial'){
   const lw=Math.max(...L.map(l=>x.measureText(l).width)),sx=esqd?X+Math.min(lw,W*.3)*.6:X-Math.min(lw,W*.3)*.6,sy=y+L.length*56*s+6*s,ex=W*(esqd?.4:.6),ey=sy+H*.04;
   x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(esqd?sx+20*s:sx-20*s,ey+30*s,ex,ey);x.strokeStyle=cor;x.lineWidth=2.6*s;x.lineCap='round';x.stroke();
   const ang=Math.atan2(ey-(ey+30*s),ex-(esqd?sx+20*s:sx-20*s));[.5,-.5].forEach(d=>{x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-18*s*Math.cos(ang+d),ey-18*s*Math.sin(ang+d));x.stroke()})})}
-S.img[t]=c.toDataURL('image/webp',.92)};
+S.img[t]=c.toDataURL('image/webp',.85)};
 
 /* gera um modelo de benefício */
 const umBen=async t=>{passo(t,'vai');delete S.erro[t];desenhaBen();

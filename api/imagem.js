@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     }
 
     const prompt = preencher(PROMPTS[tipo], info);
-    const comum = { model: CFG.imagem, prompt, size: tamanho, quality: CFG.qualidade, output_format: 'webp', output_compression: 92, n: 1 };
+    const comum = { model: CFG.imagem, prompt, size: tamanho, quality: CFG.qualidade, output_format: 'webp', output_compression: 82, n: 1 };
     let r;
     if (tipo === 'notas') {
       r = await openai().images.generate(comum);
@@ -62,7 +62,7 @@ async function maquiagem(res, { tipo, foto, fotoCaixa, info, v, formato }) {
     const prompt = preencherMaq(PROMPTS_MAQ[tipo], info, { v });
     const refs = [await arquivo(foto, 'produto.png')];
     if (tipo === 'caixa' && fotoCaixa) refs.push(await arquivo(fotoCaixa, 'caixa.png'));
-    const r = await openai().images.edit({ model: CFG.imagem, prompt, size: tamanho, quality: CFG.qualidade, output_format: 'webp', output_compression: 92, n: 1, image: refs });
+    const r = await openai().images.edit({ model: CFG.imagem, prompt, size: tamanho, quality: CFG.qualidade, output_format: 'webp', output_compression: 82, n: 1, image: refs });
     const b64 = r.data?.[0]?.b64_json;
     if (!b64) throw new Error('A OpenAI não devolveu a imagem. Tente de novo.');
     registrar('imagem', { tipo: 'maq-' + tipo, perfume: `${info.marca || ''} ${info.nome || ''}`.trim(), tamanho, uso: r.usage || null });
@@ -87,7 +87,7 @@ async function beneficio(res, { tipo, foto, info, v, formato }) {
     }
     const prompt = preencherBen(tipo, info, { v, formato });
     const refs = [await arquivo(foto, 'produto.png')];
-    const pede = size => openai().images.edit({ model: CFG.imagem, prompt, size, quality: CFG.qualidade, output_format: 'webp', output_compression: 92, n: 1, image: refs });
+    const pede = size => openai().images.edit({ model: CFG.imagem, prompt, size, quality: CFG.qualidade, output_format: 'webp', output_compression: 82, n: 1, image: refs });
     let r, tamanho = F.gera, aviso = '';
     try { r = await pede(tamanho); }
     catch (e) {
