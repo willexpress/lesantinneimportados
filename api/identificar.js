@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     if (CFG.mock && maq) {
       return responder(res, 200, { info: { marca: marca || 'Marca Teste', nome: nome || 'Produto Teste', cor: 'Rosa', categoria: 'gloss', confianca: 0.9,
         foto_mostra_caixa: false, tema: 'Tema de teste', tema_en: 'test theme', cores: ['#f4c6d6', '#1d2a55'], embalagem_descricao: 'test', textura: 'glossy',
-        titulo_comercial: 'Brilho perolado que encanta', demonstracao: 'labios', ocasioes: [{ pt: 'Dia a dia', en: 'morning vanity' }, { pt: 'Festa', en: 'night clutch' }, { pt: 'Viagem', en: 'handbag' }], ocasioes_texto: 'Vai do dia a dia à festa: cabe na bolsa.', beneficios: [{ texto: 'Brilho perolado', icone: 'brilho' }, { texto: 'Textura não pegajosa', icone: 'gota' }, { texto: 'Chaveiro com pingente', icone: 'coracao' }, { texto: 'Cabe na bolsa', icone: 'mao' }],
+        titulo_comercial: 'Brilho perolado que encanta', demonstracao: 'labios', ocasioes: [{ pt: 'Dia a dia', en: 'morning vanity' }, { pt: 'Festa', en: 'night clutch' }, { pt: 'Viagem', en: 'handbag' }], ocasioes_texto: 'Vai do dia a dia à festa: cabe na bolsa.', como_usar: [{ pt: 'Comece com a pele limpa e hidratada.', en: 'bare clean face' }, { pt: 'Aplique com as pontas dos dedos.', en: 'applying with fingertips' }, { pt: 'Espalhe bem e finalize.', en: 'final look' }], beneficios: [{ texto: 'Brilho perolado', icone: 'brilho' }, { texto: 'Textura não pegajosa', icone: 'gota' }, { texto: 'Chaveiro com pingente', icone: 'coracao' }, { texto: 'Cabe na bolsa', icone: 'mao' }],
         fontes: [], alertas: ['Modo de teste: nada foi enviado à OpenAI.'] } });
     }
     if (CFG.mock) {
