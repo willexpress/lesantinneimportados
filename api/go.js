@@ -2,7 +2,7 @@ import { CFG, openai, exigeAdmin, lerCorpo, responder, falha, extrairJSON } from
 import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
-import { erpListar, erpImportar } from '../lib/erp.js';
+import { erpListar, erpImportar, erpAtualizar } from '../lib/erp.js';
 import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, HOST as HOST_GO } from '../lib/go.js';
 
 // Importar da Franqueados Club (GO), só com senha.
@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     const c = await lerCorpo(req);
     // ERP (Lovable): listar e importar, só leitura no ERP
     if (c.acao === 'erp-listar') return responder(res, 200, { itens: await erpListar() });
+    if (c.acao === 'erp-atualizar') return responder(res, 200, await erpAtualizar(String(c.id || '')));
     if (c.acao === 'erp-importar') return responder(res, 200, await erpImportar(String(c.id || '')));
     if (c.acao === 'custos') return responder(res, 200, await puxarCusto(String(c.k || '')));
     if (c.acao === 'caixa') return responder(res, 200, c.tipo === 'maquiagem' ? await fotoWeb(String(c.nome || ''), String(c.marca || ''), 'makeup product') : await fotoDaCaixa(String(c.nome || ''), String(c.marca || '')));
