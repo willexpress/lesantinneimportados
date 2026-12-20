@@ -26,6 +26,17 @@ export default async function handler(req, res) {
     }
     if (c.acao === 'ativo') { await ativarProduto(String(c.k), !!c.ativo); return responder(res, 200, { ok: true }); }
     if (c.acao === 'excluir') { await excluirProduto(String(c.k)); return responder(res, 200, { ok: true }); }
+    if (c.acao === 'categoria') {
+      const mudas = (Array.isArray(c.mudas) ? c.mudas : []).slice(0, 2000), todos = new Map((await listarProdutos({ todos: true })).map(p => [p.k, p]));
+      let n = 0;
+      for (const m of mudas) {
+        const p = todos.get(String(m?.k || '')); if (!p) continue;
+        const { k: _k, ativo, ordem, atualizado, ...atual } = p;
+        const { k, dados } = limparProduto({ ...atual, k: p.k, g: String(m.g || ''), gn: String(m.gn || '') });
+        await salvarProduto(k, dados); n++;
+      }
+      return responder(res, 200, { ok: true, n });
+    }
     if (c.acao === 'ordem') { await ordenarProdutos((c.ks || []).map(String).slice(0, 2000)); return responder(res, 200, { ok: true }); }
     return responder(res, 400, { erro: 'Ação desconhecida.' });
   } catch (e) { return falha(res, e); }
