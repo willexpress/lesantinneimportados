@@ -3,6 +3,7 @@ import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
 import { erpListar, erpImportar, erpAtualizar } from '../lib/erp.js';
+import { categoriaPara } from '../lib/categorias.js';
 import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, HOST as HOST_GO } from '../lib/go.js';
 
 // Importar da Franqueados Club (GO), só com senha.
@@ -101,6 +102,7 @@ export default async function handler(req, res) {
         ...ficha, k, m: p.marca || ficha.m || 'Marca', n: p.nome, s: ficha.s || p.publico, t: ficha.t || p.concentracao,
         mls: tams.map(t => t.ml), p: precos, custo: tams.map(t => t.custo), esg: sem.length === tams.length ? 1 : sem,
         go: p.slug, ...fotos,
+        ...(await categoriaPara({ nome: p.nome, marca: p.marca, categoria: p.categoria, perfume: true, padrao: { g: ficha.g || 'grife' } }) || {}),
       });
       const salvo = await salvarProduto(k, dados, { novo: true, ativo: false });
       return responder(res, 200, { produto: { k: salvo.k, n: salvo.n, m: salvo.m }, avisos });
