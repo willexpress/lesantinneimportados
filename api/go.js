@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     // ERP (Lovable): listar e importar, só leitura no ERP
     if (c.acao === 'erp-listar') return responder(res, 200, { itens: await erpListar() });
     if (c.acao === 'erp-atualizar') return responder(res, 200, await erpAtualizar(String(c.id || '')));
-    if (c.acao === 'erp-importar') return responder(res, 200, await erpImportar(String(c.id || '')));
+    if (c.acao === 'erp-importar') return responder(res, 200, await erpImportar(String(c.id || ''), { mostrar: c.mostrar === true }));
     if (c.acao === 'custos') return responder(res, 200, await puxarCusto(String(c.k || '')));
     if (c.acao === 'caixa') return responder(res, 200, c.tipo === 'maquiagem' ? await fotoWeb(String(c.nome || ''), String(c.marca || ''), 'makeup product') : await fotoDaCaixa(String(c.nome || ''), String(c.marca || '')));
     const url = urlValida(c.url);
@@ -104,7 +104,7 @@ export default async function handler(req, res) {
         go: p.slug, ...fotos,
         ...(await categoriaPara({ nome: p.nome, marca: p.marca, categoria: p.categoria, perfume: true, padrao: { g: ficha.g || 'grife' } }) || {}),
       });
-      const salvo = await salvarProduto(k, dados, { novo: true, ativo: false });
+      const salvo = await salvarProduto(k, dados, { novo: true, ativo: c.mostrar === true && !!dados.fr });
       return responder(res, 200, { produto: { k: salvo.k, n: salvo.n, m: salvo.m }, avisos });
     }
     return responder(res, 400, { erro: 'Ação desconhecida.' });
