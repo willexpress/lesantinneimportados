@@ -1,6 +1,7 @@
 import { autorizado, exigeAdmin, lerCorpo, responder, parametros, falha } from '../lib/comum.js';
 import { listarProdutos, salvarProduto, excluirProduto, ativarProduto, ordenarProdutos } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
+import { maisVendidos } from '../lib/vitrine.js';
 
 // GET  /api/produtos           -> produtos ativos (loja, público)
 // GET  /api/produtos?todos=1   -> todos, inclusive ocultos (painel, com senha)
@@ -14,7 +15,9 @@ export default async function handler(req, res) {
       if (!todos) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10');
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({ produtos: todos ? lista : lista.map(({ ativo, ordem, atualizado, custo, ...p }) => p) }));
+      // loja: junta quantas unidades cada produto vendeu (90 dias), para a vitrine dos mais vendidos
+      const mv = todos ? null : await maisVendidos();
+      return res.end(JSON.stringify({ produtos: todos ? lista : lista.map(({ ativo, ordem, atualizado, custo, ...p }) => (mv && mv.get(p.k) ? { ...p, mv: mv.get(p.k) } : p)) }));
     }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Método não aceito.' });
     if (!exigeAdmin(req, res)) return;
