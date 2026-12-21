@@ -607,6 +607,18 @@ window.msMonta=function(G,R){const c=document.getElementById('msc');if(!c)return
 /* perfumaria: luz contínua da lâmpada até a prateleira, sem recorte de caixa */
 #perfumaria .gdsh{background:none}
 #perfumaria .gdb::before{top:44px;left:0;right:0;height:100%;background:radial-gradient(75% 60% at 50% 0%,#fff6e440,#fff2d61f 40%,#fff0d00a 70%,#0000 100%)}
+/* com gôndolas suficientes, ocupam a largura toda da seção (como o banner) */
+@media(min-width:981px){.gd.c3 .gdw{max-width:none;padding:0}.gd.c3 .gdl{width:100%;max-width:none}.gd.c3 .gdb{flex-basis:calc(100%/3)}}
+@media(max-width:980px){.gd.c2 .gdw{max-width:none;padding:0}.gd.c2 .gdl{width:100%;max-width:none}.gd.c2 .gdb{flex-basis:50%}}
+/* plaquinha de preço de acrílico, em pé no tampo, ao lado do produto */
+.gd .gdi .gdp{position:absolute;z-index:4;bottom:1px;left:calc(50% + 34%);top:auto;opacity:0;transition:opacity .2s;font:700 11.5px/1 Figtree,sans-serif;color:#1d1d1f;white-space:nowrap;
+ padding:6px 8px;background:linear-gradient(#ffffff,#eef0f2) padding-box,linear-gradient(160deg,#ffffff80,#cfe3ee33 40%,#ffffff1a 60%,#e6f2f866) border-box;border:5px solid transparent;border-radius:4px;-webkit-backdrop-filter:blur(2px) brightness(1.35);backdrop-filter:blur(2px) brightness(1.35);
+ box-shadow:0 0 0 1px #ffffffcc,inset 0 0 0 1px #00000014,0 -1px 0 1px #ffffff,0 9px 12px -6px #000b,3px 3px 8px #0004;transform:perspective(240px) rotateX(6deg);transform-origin:bottom}
+.gd .gdi .gdp.ok{opacity:1}
+.gd .gdi .gdp::before{content:"";position:absolute;inset:-4px;border-radius:4px;pointer-events:none;background:linear-gradient(118deg,#ffffffa6 0 14%,#fff0 30%,#fff0 70%,#ffffff40 86%,#fff0)}
+.gd .gdi .gdp::after{content:"";position:absolute;left:-7px;right:-7px;bottom:-5px;height:4px;border-radius:1px;background:linear-gradient(#ffffffcc,#d6e2ea99);box-shadow:0 2px 3px #0006}
+@media(max-width:640px){.gd .gdi .gdp{font-size:8.5px;padding:3px 4px;border-width:3px}.gd .gdsh .gdi{flex-basis:62%}}
+.gd .gdg::before{bottom:calc(var(--dy,0px) - 2px)}
 @media (prefers-reduced-motion:reduce){.gdg{transition:none}}
 </style>
 <section class="gd" id="perfumaria" aria-labelledby="gdt"><div class="gdh"><p class="gdk">Perfumaria</p><h2 id="gdt">As marcas mais vendidas</h2><p class="gds">Passeie pelas gôndolas como se estivesse na loja.</p></div>
@@ -614,10 +626,20 @@ window.msMonta=function(G,R){const c=document.getElementById('msc');if(!c)return
 <div class="gdbt"><a href="#perfumes">Ver todos os perfumes</a></div></section>
 <script id="gdjs">
 /* uma gôndola por marca: pôster em cima (foto de campanha ou o frasco em destaque) e até 3 prateleiras */
-window.gdMonta=function(G,R,id){const l=document.getElementById(id||'gdl');if(!l)return;const bs=G.filter(g=>g.itens.length).slice(0,8);if(!bs.length){l.closest('.gd').hidden=true;return}
+
+/* produto apoiado certinho no tampo da prateleira (desconta o espaço vazio da foto) e plaquinha de preço ao lado */
+window.gdAj=function(img){const go=fx=>{const g=img.closest('.gdi'),sh=g&&g.closest('.gdsh');if(!sh)return;const f=fx||img.__fx,gg=img.parentElement;gg.style.top='';gg.style.removeProperty('--dy');const w=img.clientWidth,h=img.clientHeight;if(!w)return;
+  if(f&&(f.a||g.closest('.gdm'))){const dy=Math.min(Math.round((1-f.b)*h),Math.round(h*.3));gg.style.top=dy+'px';gg.style.setProperty('--dy',dy+'px')}
+  const p=g.querySelector('.gdp');if(!p)return;const ir=img.getBoundingClientRect(),gr=g.getBoundingClientRect(),sr=sh.getBoundingClientRect(),pw=p.offsetWidth,L=f?f.l:0,Rr=f?f.r:1;
+  let x=ir.left+Rr*w+8-gr.left;if(gr.left+x+pw>sr.right-6)x=sr.right-6-pw-gr.left;p.style.left=Math.round(x)+'px';p.classList.add('ok')};
+ go();if(img.__fx||img.__tent)return;img.__tent=1;
+ const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=60,H=Math.max(8,Math.round(W*t.naturalHeight/t.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<40)tr++;const alfa=tr>W*H*.04;
+  const on=i=>alfa?d[i+3]>40:!(d[i]>236&&d[i+1]>236&&d[i+2]>236);let l=W,r=-1,b=-1;for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(on((y*W+X)*4)){if(X<l)l=X;if(X>r)r=X;if(y>b)b=y}if(r<0)return;img.__fx={l:l/W,r:(r+1)/W,b:(b+1)/H,a:alfa};go()}catch(e){}};t.src=img.currentSrc||img.src};
+{let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('.gdg img').forEach(i=>gdAj(i)),150)})}
+window.gdMonta=function(G,R,id){const l=document.getElementById(id||'gdl');if(!l)return;const bs=G.filter(g=>g.itens.length).slice(0,8);if(!bs.length){l.closest('.gd').hidden=true;return}{const sc=l.closest('.gd');sc.classList.toggle('c3',bs.length>=3);sc.classList.toggle('c2',bs.length>=2)}
  const e=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const PAL=[['#f1d3b3','#5a1428'],['#d9e4f2','#1f2a44'],['#f6e3a1','#6b4a12'],['#e9d0e6','#4a1f4a'],['#d8eadf','#1f3d30'],['#f2d1c9','#6e2a1e']];
- const item=p=>p.esg||p.m==null?`<a class="gdi" href="#${e(p.k)}" aria-label="${e(p.n)}, ${e(R(p.pr))}">${p.esg?'':''}`:`<button type="button" class="gdi" data-a="ver:${e(p.k)}:${e(p.m)}" aria-label="${e(p.n)}, ${e(R(p.pr))}: pôr na cesta"><span class="gdnm">${e(p.n)}</span><span class="gdg" style="--u:url('${e(p.img)}')"><img src="${e(p.img)}" alt="" loading="lazy"></span><span class="gdp">${e(R(p.pr))}</span>${p.esg||p.m==null?'</a>':'</button>'}`;
+ const item=p=>p.esg||p.m==null?`<a class="gdi" href="#${e(p.k)}" aria-label="${e(p.n)}, ${e(R(p.pr))}">${p.esg?'':''}`:`<button type="button" class="gdi" data-a="ver:${e(p.k)}:${e(p.m)}" aria-label="${e(p.n)}, ${e(R(p.pr))}: pôr na cesta"><span class="gdnm">${e(p.n)}</span><span class="gdg" style="--u:url('${e(p.img)}')"><img src="${e(p.img)}" alt="" loading="lazy" onload="gdAj(this)"></span><span class="gdp">${e(R(p.pr))}</span>${p.esg||p.m==null?'</a>':'</button>'}`;
  l.innerHTML=bs.map((g,j)=>{const t=g.itens[0],[a,b]=PAL[j%PAL.length],sh=[g.itens.slice(0,1),g.itens.slice(1,2)].filter(x=>x.length);
   const po=g.camp?`<img class="gdcp" src="${e(g.camp)}" alt="">`:'';
   return`<div class="gdb" style="--a:${a};--b:${b}"><div class="gdn"><b>${e(g.n)}</b></div>${po?`<a class="gdpo" href="#${e(t.k)}" aria-label="${e(g.n)}">${po}</a>`:''}${sh.map(x=>`<div class="gdsh">${x.map(item).join('')}</div>`).join('')}<a class="gdv" href="${e(g.link||'#perfumes')}">Ver ${e(g.n)}</a></div>`}).join('');
