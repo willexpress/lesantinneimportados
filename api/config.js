@@ -71,7 +71,7 @@ export default async function handler(req, res) {
       const t = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n), h = s => String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
       limpo.vitrine = {
         maq: { ativo: v.maq?.ativo !== false, titulo: t(v.maq?.titulo, 60), prateleiras: (Array.isArray(v.maq?.prateleiras) ? v.maq.prateleiras : []).slice(0, 4).map(x => ({ n: t(x?.n, 40), h: h(x?.h), ks: ks(x?.ks) })).filter(x => x.n || x.ks.length) },
-        perf: { ativo: v.perf?.ativo !== false, titulo: t(v.perf?.titulo, 60), gondolas: (Array.isArray(v.perf?.gondolas) ? v.perf.gondolas : []).slice(0, 8).map(x => ({ n: t(x?.n, 40), poster: urlOk(x?.poster), ks: ks(x?.ks).slice(0, 9) })).filter(x => x.n) },
+        perf: { ativo: v.perf?.ativo !== false, titulo: t(v.perf?.titulo, 60), gondolas: (Array.isArray(v.perf?.gondolas) ? v.perf.gondolas : []).slice(0, 8).map(x => ({ n: t(x?.n, 40), poster: urlOk(x?.poster), ks: ks(x?.ks).slice(0, 6) })).filter(x => x.n) },
       };
     }
     if ('tema' in c) { const t = c.tema && typeof c.tema === 'object' ? c.tema : {}, hx = v => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : ''; limpo.tema = { cor: hx(t.cor), fundo: hx(t.fundo), fundoHome: hx(t.fundoHome), fundoProd: hx(t.fundoProd), sacola: hx(t.sacola), sacolaNome: String(t.sacolaNome || '').replace(/[<>]/g, '').trim().slice(0, 20), sacolaClara: hx(t.sacolaClara), sacolaClaraNome: String(t.sacolaClaraNome || '').replace(/[<>]/g, '').trim().slice(0, 20) }; }
