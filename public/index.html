@@ -591,7 +591,7 @@ window.msMonta=function(G,R){const c=document.getElementById('msc');if(!c)return
 @media(max-width:980px){.gdb{flex-basis:calc((100vw - 40px)/2)}}
 @media(max-width:640px){.gdw{padding:0}.gdb{flex-basis:84vw;--h:175px}.gdsa{display:none}}
 /* maquiagem: fundo claro atrás das prateleiras (as fotos de maquiagem costumam ter fundo branco) */
-#vitrine-maq.gdm .gdsh{background:none!important;box-shadow:none!important}#vitrine-maq.gdm .gdb .gdv{color:#2a2a2c;border-color:#0000004d}#vitrine-maq.gdm .gdb{background:radial-gradient(90% 62% at 50% 0%,#fbfbfb 0%,#fbfbfbe6 30%,#fbfbfb00 72%),linear-gradient(#0000 62%,#0000001a),linear-gradient(90deg,#d9d9db,#ececed 50%,#d9d9db)}#vitrine-maq.gdm .gdb::before{background:radial-gradient(75% 60% at 50% 0%,#fffbf6b3,#fff9f44d 40%,#fff7f114 70%,#0000 100%);top:44px;left:0;right:0;height:100%}
+#vitrine-maq.gdm .gdsh{background:none!important;box-shadow:none!important}#vitrine-maq.gdm .gdb{background:radial-gradient(90% 62% at 50% 0%,#fbfbfb 0%,#fbfbfbe6 30%,#fbfbfb00 72%),linear-gradient(#0000 62%,#0000001a),linear-gradient(90deg,#d9d9db,#ececed 50%,#d9d9db)}#vitrine-maq.gdm .gdb::before{background:radial-gradient(75% 60% at 50% 0%,#fffbf6b3,#fff9f44d 40%,#fff7f114 70%,#0000 100%);top:44px;left:0;right:0;height:100%}
 .gdm .gdsh+.gdsh{margin-top:24px}
 .gdm .gdsh .gdg{filter:none!important}#vitrine-maq.gdm .gdg img{mix-blend-mode:multiply;filter:none!important}.gdm .gdg::after{display:none}
 .gdm .gdpo img.gdim{background:#fff;border-radius:10px;padding:6px;box-sizing:border-box;filter:drop-shadow(0 10px 14px #0007)}
@@ -619,11 +619,12 @@ window.msMonta=function(G,R){const c=document.getElementById('msc');if(!c)return
 .gd .gdi .gdp::after{content:"";position:absolute;left:-7px;right:-7px;bottom:-5px;height:4px;border-radius:1px;background:linear-gradient(#ffffffcc,#d6e2ea99);box-shadow:0 2px 3px #0006}
 @media(max-width:640px){.gd .gdi .gdp{font-size:8.5px;padding:3px 4px;border-width:3px}.gd .gdsh .gdi{flex-basis:62%}}
 .gd .gdg::before{bottom:calc(var(--dy,0px) - 2px)}.gd .gdg.nz::after{display:none}
+.gd .gdesg .gdg img{opacity:.6;filter:grayscale(.5)}
 /* sem a faixa entre as seções */
 .gd::before{display:none!important}
 /* botão "Ver" sempre na faixa preta de baixo, nunca dentro da gôndola */
-.gd .gdb .gdv{position:absolute!important;top:auto!important;bottom:-42px;left:50%;translate:-50% 0;margin:0!important;z-index:3;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;color:#e7e2dc!important;border-color:#ffffff59!important;background:#ffffff0a}
-.gd .gdb .gdv:hover{background:#ffffff1f}
+html body .gd .gdb .gdv{position:absolute!important;top:auto!important;bottom:-42px;left:50%;translate:-50% 0;margin:0!important;z-index:3;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;color:#e7e2dc!important;border-color:#ffffff59!important;background:#ffffff0a}
+html body .gd .gdb .gdv:hover{background:#ffffff1f}
 .gd .gdb .gdsh:last-of-type{margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){.gdg{transition:none}}
 </style>
@@ -671,7 +672,7 @@ window.dissolve=function(){try{const cs=document.getElementById('dissolve')||(()
 window.gdMonta=function(G,R,id){const l=document.getElementById(id||'gdl');if(!l)return;const bs=G.filter(g=>g.itens.length).slice(0,8);if(!bs.length){l.closest('.gd').hidden=true;return}l.dataset.hm=Math.max(0,...G.flatMap(g=>g.itens.slice(0,2).map(x=>+x.hr||0)));{const sc=l.closest('.gd');sc.classList.toggle('c3',bs.length>=3);sc.classList.toggle('c2',bs.length>=2)}
  const e=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const PAL=[['#f1d3b3','#5a1428'],['#d9e4f2','#1f2a44'],['#f6e3a1','#6b4a12'],['#e9d0e6','#4a1f4a'],['#d8eadf','#1f3d30'],['#f2d1c9','#6e2a1e']];
- const item=p=>p.esg||p.m==null?`<a class="gdi" href="#${e(p.k)}" aria-label="${e(p.n)}, ${e(R(p.pr))}">${p.esg?'':''}`:`<button type="button" class="gdi" data-a="ver:${e(p.k)}:${e(p.m)}" aria-label="${e(p.n)}, ${e(R(p.pr))}: pôr na cesta"><span class="gdnm">${e(p.n)}</span><span class="gdg" style="--u:url('${e(p.img)}')"><img src="${e(p.img)}" alt="" loading="lazy" data-hr="${p.hr||0}" onload="gdAj(this)"></span><span class="gdp">${e(R(p.pr))}</span>${p.esg||p.m==null?'</a>':'</button>'}`;
+ const item=p=>`${p.esg||p.m==null?`<a class="gdi gdesg" href="#${e(p.k)}" aria-label="${e(p.n)}, esgotado">`:`<button type="button" class="gdi" data-a="ver:${e(p.k)}:${e(p.m)}" aria-label="${e(p.n)}, ${e(R(p.pr))}: pôr na cesta">`}<span class="gdnm">${e(p.n)}</span><span class="gdg" style="--u:url('${e(p.img)}')"><img src="${e(p.img)}" alt="" loading="lazy" data-hr="${p.hr||0}" onload="gdAj(this)"></span><span class="gdp">${p.esg?'Esgotado':e(R(p.pr))}</span>${p.esg||p.m==null?'</a>':'</button>'}`;
  l.innerHTML=bs.map((g,j)=>{const t=g.itens[0],[a,b]=PAL[j%PAL.length],sh=[g.itens.slice(0,1),g.itens.slice(1,2)].filter(x=>x.length);
   const po=g.camp?`<img class="gdcp" src="${e(g.camp)}" alt="">`:'';
   return`<div class="gdb" style="--a:${a};--b:${b}"><div class="gdn"><b>${e(g.n)}</b></div>${po?`<a class="gdpo" href="#${e(t.k)}" aria-label="${e(g.n)}">${po}</a>`:''}${sh.map(x=>`<div class="gdsh">${x.map(item).join('')}</div>`).join('')}${l.id=='gdl2'?`<a class="gdv" href="${e(g.link||'#catalogo')}">Ver ${e(g.n)}</a>`:`<button type="button" class="gdv" data-a="marca:${e(String((t&&t.mc)||g.n).replace(/:/g,''))}">Ver ${e(g.n)}</button>`}</div>`}).join('');
@@ -1155,8 +1156,8 @@ try{const V=CFG.vitrine||{},img=p=>(Array.isArray(p.rc)?p.rc[0]:p.rc)||im(p.k),m
   for(const[id,c,mq]of[['html body #vitrine-maq',V.maq||{},1],['html body #perfumaria',V.perf||{},0]]){
    if(okc(c.fundo)){const F=c.fundo;
     if(lum(F)>=.62){/* fundo claro (ex.: branco): mais claro embaixo da lâmpada e um pouco mais escuro nas bordas, para a luz aparecer */
-     o+=`${id}.gd .gdb{background:radial-gradient(90% 62% at 50% 0%,${F} 0%,${F}e6 30%,${F}00 72%),linear-gradient(#0000 62%,#0000001a),linear-gradient(90deg,${sh(F,-.16)},${sh(F,-.07)} 50%,${sh(F,-.16)})!important}${id}.gd .gdb::before{background:radial-gradient(70% 45% at 50% 0%,#ffffffcc,#ffffff40 45%,#0000 80%)!important}${id}.gd .gdb .gdv{color:#2a2a2c!important;border-color:#0000004d!important}`}
-    else{o+=`${id}.gd .gdb{background:linear-gradient(#0000 55%,#00000052),repeating-linear-gradient(90deg,#ffffff05 0 1px,#0000 1px 3px),linear-gradient(90deg,${sh(F,-.22)},${F} 50%,${sh(F,-.22)})!important}${id}.gd .gdb::before{background:radial-gradient(75% 60% at 50% 0%,#fff6ef40,#fff4ec1f 40%,#fff3ea0a 70%,#0000 100%)!important}${id}.gd .gdb .gdv{color:#e7e2dc!important;border-color:#ffffff4d!important}`;if(mq)o+=`${id} .gdg img{mix-blend-mode:normal!important}`}}
+     o+=`${id}.gd .gdb{background:radial-gradient(90% 62% at 50% 0%,${F} 0%,${F}e6 30%,${F}00 72%),linear-gradient(#0000 62%,#0000001a),linear-gradient(90deg,${sh(F,-.16)},${sh(F,-.07)} 50%,${sh(F,-.16)})!important}${id}.gd .gdb::before{background:radial-gradient(70% 45% at 50% 0%,#ffffffcc,#ffffff40 45%,#0000 80%)!important}`}
+    else{o+=`${id}.gd .gdb{background:linear-gradient(#0000 55%,#00000052),repeating-linear-gradient(90deg,#ffffff05 0 1px,#0000 1px 3px),linear-gradient(90deg,${sh(F,-.22)},${F} 50%,${sh(F,-.22)})!important}${id}.gd .gdb::before{background:radial-gradient(75% 60% at 50% 0%,#fff6ef40,#fff4ec1f 40%,#fff3ea0a 70%,#0000 100%)!important}`;if(mq)o+=`${id} .gdg img{mix-blend-mode:normal!important}`}}
    if(okc(c.prat))o+=`${id}.gd .gdsh::after{background:linear-gradient(${sh(c.prat,.35)},${c.prat} 60%,${sh(c.prat,-.15)})!important}${id}.gd .gdsh::before{background:linear-gradient(${sh(c.prat,-.18)},${sh(c.prat,.1)})!important}`}
   let s=document.getElementById('vtcor');if(!s){s=document.createElement('style');s.id='vtcor';s.setAttribute('data-fixo','');document.head.appendChild(s)}s.textContent=o}
  const pf=V.perf||{};if(pf.ativo===false)$('#perfumaria').hidden=true;else{let G;
