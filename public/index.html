@@ -659,13 +659,19 @@ window.gdAj=function(img){const go=fx=>{const g=img.closest('.gdi'),sh=g&&g.clos
  go();if(img.__fx||img.__tent)return;img.__tent=1;
  const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=80,H=Math.max(8,Math.round(W*t.naturalHeight/t.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<40)tr++;const alfa=tr>W*H*.04;
   const on=i=>alfa?d[i+3]>40:!(d[i]>236&&d[i+1]>236&&d[i+2]>236);let l=W,r=-1,b=-1,tp=H;for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(on((y*W+X)*4)){if(X<l)l=X;if(X>r)r=X;if(y>b)b=y;if(y<tp)tp=y}if(r<0)return;img.__fx={l:l/W,r:(r+1)/W,t:tp/H,b:(b+1)/H,a:alfa};
-  /* foto de fundo branco numa gôndola escura: tira o branco em volta do produto (só na tela, a foto original não muda) */
-  if(!alfa&&getComputedStyle(img).mixBlendMode!='multiply'){const k=Math.min(1,700/Math.max(t.naturalWidth,t.naturalHeight)),CW=Math.round(t.naturalWidth*k),CH=Math.round(t.naturalHeight*k),cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const cx=cc.getContext('2d',{willReadFrequently:true});cx.drawImage(t,0,0,CW,CH);const im=cx.getImageData(0,0,CW,CH),q=im.data,vis=new Uint8Array(CW*CH),pil=[],br=i=>{const a=i*4;return q[a]>232&&q[a+1]>232&&q[a+2]>232&&Math.max(q[a],q[a+1],q[a+2])-Math.min(q[a],q[a+1],q[a+2])<16};
-   for(let X=0;X<CW;X++){pil.push(X,(CH-1)*CW+X)}for(let Y=0;Y<CH;Y++){pil.push(Y*CW,Y*CW+CW-1)}
-   while(pil.length){const i=pil.pop();if(vis[i]||!br(i))continue;vis[i]=1;q[i*4+3]=0;const X=i%CW,Y=(i/CW)|0;if(X>0)pil.push(i-1);if(X<CW-1)pil.push(i+1);if(Y>0)pil.push(i-CW);if(Y<CH-1)pil.push(i+CW)}
-   for(let i=0;i<CW*CH;i++)if(!vis[i]){const X=i%CW,Y=(i/CW)|0;if((X>0&&vis[i-1])||(X<CW-1&&vis[i+1])||(Y>0&&vis[i-CW])||(Y<CH-1&&vis[i+CW]))q[i*4+3]=150}
-   cx.putImageData(im,0,0);img.__fx.a=true;img.src=cc.toDataURL('image/png');return}
-  go()}catch(e){}};t.src=img.currentSrc||img.src};
+  /* foto com fundo liso claro (branco ou cinza bem claro): tira esse fundo em volta do produto (só na tela, a foto original não muda) */
+  if(!alfa){const k=Math.min(1,700/Math.max(t.naturalWidth,t.naturalHeight)),CW=Math.round(t.naturalWidth*k),CH=Math.round(t.naturalHeight*k),cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const cx=cc.getContext('2d',{willReadFrequently:true});cx.drawImage(t,0,0,CW,CH);const im=cx.getImageData(0,0,CW,CH),q=im.data;
+   /* cor do fundo = mediana das bordas */
+   const bd=[];for(let X=0;X<CW;X+=3){bd.push(X,(CH-1)*CW+X)}for(let Y=0;Y<CH;Y+=3){bd.push(Y*CW,Y*CW+CW-1)}const md=c=>{const v=bd.map(i=>q[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]},F=[md(0),md(1),md(2)];
+   if(F[0]*.299+F[1]*.587+F[2]*.114>185&&Math.max(...F)-Math.min(...F)<28){
+    const vis=new Uint8Array(CW*CH),pil=[],br=i=>{const a=i*4;return Math.abs(q[a]-F[0])<30&&Math.abs(q[a+1]-F[1])<30&&Math.abs(q[a+2]-F[2])<30};
+    for(let X=0;X<CW;X++){pil.push(X,(CH-1)*CW+X)}for(let Y=0;Y<CH;Y++){pil.push(Y*CW,Y*CW+CW-1)}
+    while(pil.length){const i=pil.pop();if(vis[i]||!br(i))continue;vis[i]=1;q[i*4+3]=0;const X=i%CW,Y=(i/CW)|0;if(X>0)pil.push(i-1);if(X<CW-1)pil.push(i+1);if(Y>0)pil.push(i-CW);if(Y<CH-1)pil.push(i+CW)}
+    let l2=CW,r2=-1,t2=CH,b2=-1;
+    for(let i=0;i<CW*CH;i++)if(!vis[i]){const X=i%CW,Y=(i/CW)|0;if((X>0&&vis[i-1])||(X<CW-1&&vis[i+1])||(Y>0&&vis[i-CW])||(Y<CH-1&&vis[i+CW]))q[i*4+3]=140;if(X<l2)l2=X;if(X>r2)r2=X;if(Y<t2)t2=Y;if(Y>b2)b2=Y}
+    if(r2>l2&&b2>t2){cx.putImageData(im,0,0);img.__fx={l:l2/CW,r:(r2+1)/CW,t:t2/CH,b:(b2+1)/CH,a:true};img.style.setProperty('mix-blend-mode','normal','important');img.src=cc.toDataURL('image/png');return}}}
+  
+go()}catch(e){}};t.src=img.currentSrc||img.src};
 {let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('.gdg img').forEach(i=>gdAj(i)),150)})}
 
 /* passagem suave entre seções claras: o topo de cada seção começa na cor da seção de cima e vai se dissolvendo */
