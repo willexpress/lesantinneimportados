@@ -110,7 +110,7 @@ export default async function handler(req, res) {
       const { dados } = limparProduto({
         ...ficha, k, m: p.marca || ficha.m || 'Marca', n: p.nome, s: ficha.s || p.publico, t: ficha.t || p.concentracao,
         mls: tams.map(t => t.ml), p: precos, custo: tams.map(t => t.custo), esg: sem.length === tams.length ? 1 : sem,
-        go: p.slug, ...fotos,
+        go: p.slug, enc: 1, ...fotos,
         ...(await categoriaPara({ nome: p.nome, marca: p.marca, categoria: p.categoria, perfume: true, padrao: { g: ficha.g || 'grife' } }) || {}),
       });
       const salvo = await salvarProduto(k, dados, { novo: true, ativo: c.mostrar === true && !!dados.fr });
