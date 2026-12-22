@@ -645,6 +645,25 @@ html body .gd .gdb .gdv:hover{background:#ffffff1f}
 /* uma gôndola por marca: pôster em cima (foto de campanha ou o frasco em destaque) e até 3 prateleiras */
 
 /* produto apoiado certinho no tampo da prateleira (desconta o espaço vazio da foto) e plaquinha de preço ao lado */
+
+/* tira o fundo liso claro (branco ou cinza claro) em volta do produto, só na tela (a foto original não muda).
+   Ignora uma moldura fininha na borda da foto. Devolve {u: imagem recortada, fx: onde está o produto} ou null. */
+window.__sfc=window.__sfc||new Map();
+window.cortaFundo=function(t){try{const key=t.src;if(__sfc.has(key))return __sfc.get(key);let res=null;
+ const k=Math.min(1,700/Math.max(t.naturalWidth,t.naturalHeight)),CW=Math.round(t.naturalWidth*k),CH=Math.round(t.naturalHeight*k),cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const cx=cc.getContext('2d',{willReadFrequently:true});cx.drawImage(t,0,0,CW,CH);const im=cx.getImageData(0,0,CW,CH),q=im.data;
+ let tr=0;for(let i=3;i<q.length;i+=16)if(q[i]<40)tr++;if(tr>CW*CH/4*.04){__sfc.set(key,null);return null}
+ const m=Math.max(2,Math.round(.012*Math.max(CW,CH))),ring=[];for(let X=m;X<CW-m;X++){ring.push(m*CW+X,(CH-1-m)*CW+X)}for(let Y=m;Y<CH-m;Y++){ring.push(Y*CW+m,Y*CW+CW-1-m)}
+ const md=c=>{const v=ring.filter((_,j)=>j%3==0).map(i=>q[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]},F=[md(0),md(1),md(2)];
+ if(F[0]*.299+F[1]*.587+F[2]*.114>185&&Math.max(...F)-Math.min(...F)<28){
+  const vis=new Uint8Array(CW*CH),br=i=>{const a=i*4;return Math.abs(q[a]-F[0])<30&&Math.abs(q[a+1]-F[1])<30&&Math.abs(q[a+2]-F[2])<30};
+  for(let Y=0;Y<CH;Y++)for(let X=0;X<CW;X++)if(X<m||Y<m||X>=CW-m||Y>=CH-m){const i=Y*CW+X;vis[i]=1;q[i*4+3]=0}
+  const pil=ring.slice();while(pil.length){const i=pil.pop();if(vis[i]||!br(i))continue;vis[i]=1;q[i*4+3]=0;const X=i%CW,Y=(i/CW)|0;if(X>0)pil.push(i-1);if(X<CW-1)pil.push(i+1);if(Y>0)pil.push(i-CW);if(Y<CH-1)pil.push(i+CW)}
+  let l2=CW,r2=-1,t2=CH,b2=-1;
+  for(let i=0;i<CW*CH;i++)if(!vis[i]){const X=i%CW,Y=(i/CW)|0;if((X>0&&vis[i-1])||(X<CW-1&&vis[i+1])||(Y>0&&vis[i-CW])||(Y<CH-1&&vis[i+CW]))q[i*4+3]=140;if(X<l2)l2=X;if(X>r2)r2=X;if(Y<t2)t2=Y;if(Y>b2)b2=Y}
+  if(r2>l2&&b2>t2&&(r2-l2)*(b2-t2)<CW*CH*.97){cx.putImageData(im,0,0);const p2=Math.round(Math.max(r2-l2,b2-t2)*.04),x0=Math.max(0,l2-p2),y0=Math.max(0,t2-p2),w0=Math.min(CW,r2+p2+1)-x0,h0=Math.min(CH,b2+p2+1)-y0,c2=document.createElement('canvas');c2.width=w0;c2.height=h0;c2.getContext('2d').drawImage(cc,x0,y0,w0,h0,0,0,w0,h0);res={u:cc.toDataURL('image/png'),uc:c2.toDataURL('image/png'),fx:{l:l2/CW,r:(r2+1)/CW,t:t2/CH,b:(b2+1)/CH,a:true}}}}
+ __sfc.set(key,res);return res}catch(e){return null}};
+/* para qualquer foto (ex.: os produtos dentro da cesta do modal) */
+window.semFundo=function(img){if(img.__sf||/^data:/.test(img.src))return;img.__sf=1;const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{const r=cortaFundo(t);if(r){img.style.setProperty('mix-blend-mode','normal','important');img.src=r.uc||r.u}};t.src=img.currentSrc||img.src};
 window.gdAj=function(img){const go=fx=>{const g=img.closest('.gdi'),sh=g&&g.closest('.gdsh');if(!sh)return;const f=fx||img.__fx,gg=img.parentElement;gg.style.top='';gg.style.removeProperty('--dy');['height','width','max-height','max-width','transform','flex-shrink'].forEach(p=>img.style.removeProperty(p));gg.classList.remove('nz');
   const ok=f&&(f.a||getComputedStyle(img).mixBlendMode=='multiply');
   if(ok){/* todos com o mesmo tamanho visual: a parte do produto ocupa ~88% da altura da prateleira, sem passar da largura */
@@ -659,19 +678,8 @@ window.gdAj=function(img){const go=fx=>{const g=img.closest('.gdi'),sh=g&&g.clos
  go();if(img.__fx||img.__tent)return;img.__tent=1;
  const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=80,H=Math.max(8,Math.round(W*t.naturalHeight/t.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<40)tr++;const alfa=tr>W*H*.04;
   const on=i=>alfa?d[i+3]>40:!(d[i]>236&&d[i+1]>236&&d[i+2]>236);let l=W,r=-1,b=-1,tp=H;for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(on((y*W+X)*4)){if(X<l)l=X;if(X>r)r=X;if(y>b)b=y;if(y<tp)tp=y}if(r<0)return;img.__fx={l:l/W,r:(r+1)/W,t:tp/H,b:(b+1)/H,a:alfa};
-  /* foto com fundo liso claro (branco ou cinza bem claro): tira esse fundo em volta do produto (só na tela, a foto original não muda) */
-  if(!alfa){const k=Math.min(1,700/Math.max(t.naturalWidth,t.naturalHeight)),CW=Math.round(t.naturalWidth*k),CH=Math.round(t.naturalHeight*k),cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const cx=cc.getContext('2d',{willReadFrequently:true});cx.drawImage(t,0,0,CW,CH);const im=cx.getImageData(0,0,CW,CH),q=im.data;
-   /* cor do fundo = mediana das bordas */
-   const bd=[];for(let X=0;X<CW;X+=3){bd.push(X,(CH-1)*CW+X)}for(let Y=0;Y<CH;Y+=3){bd.push(Y*CW,Y*CW+CW-1)}const md=c=>{const v=bd.map(i=>q[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]},F=[md(0),md(1),md(2)];
-   if(F[0]*.299+F[1]*.587+F[2]*.114>185&&Math.max(...F)-Math.min(...F)<28){
-    const vis=new Uint8Array(CW*CH),pil=[],br=i=>{const a=i*4;return Math.abs(q[a]-F[0])<30&&Math.abs(q[a+1]-F[1])<30&&Math.abs(q[a+2]-F[2])<30};
-    for(let X=0;X<CW;X++){pil.push(X,(CH-1)*CW+X)}for(let Y=0;Y<CH;Y++){pil.push(Y*CW,Y*CW+CW-1)}
-    while(pil.length){const i=pil.pop();if(vis[i]||!br(i))continue;vis[i]=1;q[i*4+3]=0;const X=i%CW,Y=(i/CW)|0;if(X>0)pil.push(i-1);if(X<CW-1)pil.push(i+1);if(Y>0)pil.push(i-CW);if(Y<CH-1)pil.push(i+CW)}
-    let l2=CW,r2=-1,t2=CH,b2=-1;
-    for(let i=0;i<CW*CH;i++)if(!vis[i]){const X=i%CW,Y=(i/CW)|0;if((X>0&&vis[i-1])||(X<CW-1&&vis[i+1])||(Y>0&&vis[i-CW])||(Y<CH-1&&vis[i+CW]))q[i*4+3]=140;if(X<l2)l2=X;if(X>r2)r2=X;if(Y<t2)t2=Y;if(Y>b2)b2=Y}
-    if(r2>l2&&b2>t2){cx.putImageData(im,0,0);img.__fx={l:l2/CW,r:(r2+1)/CW,t:t2/CH,b:(b2+1)/CH,a:true};img.style.setProperty('mix-blend-mode','normal','important');img.src=cc.toDataURL('image/png');return}}}
-  
-go()}catch(e){}};t.src=img.currentSrc||img.src};
+  if(!alfa){const rr=cortaFundo(t);if(rr){img.__fx=rr.fx;img.style.setProperty('mix-blend-mode','normal','important');img.src=rr.u;return}}
+  go()}catch(e){}};t.src=img.currentSrc||img.src};
 {let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('.gdg img').forEach(i=>gdAj(i)),150)})}
 
 /* passagem suave entre seções claras: o topo de cada seção começa na cor da seção de cima e vai se dissolvendo */
@@ -881,7 +889,7 @@ mad:c=>`<rect x="10" y="20" width="36" height="24" fill="${c}"/><ellipse cx="46"
 fru:c=>`<path d="M32 18c9-7 20 0 20 13 0 14-10 24-20 24S12 45 12 31c0-13 11-20 20-13z" fill="${c}"/><path d="M32 19q0-8 5-11" stroke="#5d3a22" stroke-width="3" fill="none"/><path d="M35 14q7-8 15-4-5 8-15 4z" fill="#7d9a45"/><path d="M19 28q1-6 6-7" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>`,
 nuv:c=>`<path d="M18 46a10 10 0 0 1-1-20 14 14 0 0 1 27-3 11 11 0 0 1 3 23z" fill="${c}" stroke="${dk(c,.8)}"/>`};
 const ico=([n,t,c])=>`<li><svg viewBox="0 0 64 64" aria-hidden="true">${G[t](c)}</svg>${n}</li>`;
-const CBT='<img class="cbi" src="/img/cesta-tras.webp" alt="">',CBF='<img class="cbi cbf3" src="/img/cesta-frente.webp" alt="">';const cx=(it,vz,novo,_c,saco)=>{const cs=!saco&&cesta();return`<div class="cx kr${cs?' cesta':''}">${cs?CBT:'<i class="kfl"></i><i class="kb"></i>'}${(()=>{const N=Math.max(it.length+(vz?1:0),vz?VIS:it.length||1),W=Math.min(70/VIS,82/N),sc=cs?Math.max(.7,Math.min(1,VIS/Math.max(N,VIS)*1.6)):Math.min(1,VIS/Math.max(N,VIS)*1.35);return Array.from({length:N},(_,i)=>{const x=it[i],l=50+(i-(N-1)/2)*W;return x?`<${vz?`button data-a="tira:${i}" aria-label="Tirar ${B[x.k].n}, ${x.ml} ml"`:'div'} class="f t${x.ml<=60?50:100}${novo=='t'||novo==i?' n':''}" style="left:${l}%;${sc<1?`--sc:${sc.toFixed(2)};`:''}${cs&&N>4?`--r:${i%2};`:''}${novo=='t'?`animation-delay:${.15+i*.13}s`:''}"><img src="${B[x.k].cxi||imr(x.k,x.ml)}" alt="${vz?'':B[x.k].n}">${vz?'<i class="xf" aria-hidden="true">×</i>':''}</${vz?'button':'div'}>`:vz?`<button class="vz" style="left:${l}%" data-a="rolar" aria-label="Colocar mais um produto">+</button>`:''}).join('')})()}${cs?CBF:'<i class="kf"><span class="sl"><b>LS</b><small>FRAGÂNCIAS</small></span><em class="kfg"><img class="kgc" src="img/logo-claro.webp" alt=""><img class="kge" src="img/logo-escuro.webp" alt=""></em></i>'}</div>`};
+const CBT='<img class="cbi" src="/img/cesta-tras.webp" alt="">',CBF='<img class="cbi cbf3" src="/img/cesta-frente.webp" alt="">';const cx=(it,vz,novo,_c,saco)=>{const cs=!saco&&cesta();return`<div class="cx kr${cs?' cesta':''}">${cs?CBT:'<i class="kfl"></i><i class="kb"></i>'}${(()=>{const N=Math.max(it.length+(vz?1:0),vz?VIS:it.length||1),W=Math.min(70/VIS,82/N),sc=cs?Math.max(.7,Math.min(1,VIS/Math.max(N,VIS)*1.6)):Math.min(1,VIS/Math.max(N,VIS)*1.35);return Array.from({length:N},(_,i)=>{const x=it[i],l=50+(i-(N-1)/2)*W;return x?`<${vz?`button data-a="tira:${i}" aria-label="Tirar ${B[x.k].n}, ${x.ml} ml"`:'div'} class="f t${x.ml<=60?50:100}${novo=='t'||novo==i?' n':''}" style="left:${l}%;${sc<1?`--sc:${sc.toFixed(2)};`:''}${cs&&N>4?`--r:${i%2};`:''}${novo=='t'?`animation-delay:${.15+i*.13}s`:''}"><img src="${B[x.k].cxi||imr(x.k,x.ml)}" alt="${vz?'':B[x.k].n}" onload="semFundo(this)">${vz?'<i class="xf" aria-hidden="true">×</i>':''}</${vz?'button':'div'}>`:vz?`<button class="vz" style="left:${l}%" data-a="rolar" aria-label="Colocar mais um produto">+</button>`:''}).join('')})()}${cs?CBF:'<i class="kf"><span class="sl"><b>LS</b><small>FRAGÂNCIAS</small></span><em class="kfg"><img class="kgc" src="img/logo-claro.webp" alt=""><img class="kge" src="img/logo-escuro.webp" alt=""></em></i>'}</div>`};
 /* cada produto guarda o número da sua sacola (b). "at" é a sacola que está aberta na tela */
 let at=0;S.forEach((x,i)=>{if(!(x.b>=0))x.b=Math.floor(i/CAP)});
 const box=i=>S.filter(x=>x.b==i),atual=()=>box(at),qb=()=>S.length?Math.max(...S.map(x=>x.b))+1:0,nb=()=>{let n=0;for(let i=0;i<qb();i++)if(box(i).length==CAP)n++;return n},nova=()=>S.length>0&&!atual().length,aberta=()=>{for(let i=0;i<qb();i++)if(box(i).length<CAP)return i;return-1},inc=()=>{let n=0;for(let i=0;i<qb();i++){const l=box(i).length;if(l&&l<CAP)n++}return n},corX=i=>CORC.some(c=>c[0]==CB[i])?CB[i]:'branco';
