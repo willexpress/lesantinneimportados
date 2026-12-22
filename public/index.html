@@ -643,6 +643,10 @@ html body .gd .gdw:has(.gdsa.e[disabled]):has(.gdsa.d[disabled]){padding-top:0!i
 html body .gd .gdi .gdp{background:linear-gradient(#ffffff,#f1f3f5) padding-box,linear-gradient(155deg,#ffffffee 0%,#bcd6e3b3 30%,#e3f0f6a6 55%,#9dbcccc2 100%) border-box;border:5px solid transparent;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
  box-shadow:0 0 0 1px #4f6b7a59,inset 0 0 0 1px #3c556426,inset 0 1px 0 #ffffff,0 -1px 0 1px #ffffffd9,0 9px 12px -6px #000a,3px 3px 8px #0003}
 html body .gd .gdi .gdp::after{background:linear-gradient(#f4fafc,#a9c3cf);box-shadow:0 0 0 1px #4f6b7a40,0 2px 3px #0005}
+/* rolagem livre das gôndolas, sem parar encaixado */
+html body .gd .gdl{scroll-snap-type:none!important}html body .gd .gdb{scroll-snap-align:none!important}
+@media (hover:hover) and (pointer:fine){html body .gd .gdl{cursor:grab}html body .gd .gdl.arr{cursor:grabbing;user-select:none}html body .gd .gdl.arr *{pointer-events:none}}
+html body .gd .gdl img{-webkit-user-drag:none;user-select:none}
 /* sem a faixa entre as seções */
 .gd::before{display:none!important}
 /* botão "Ver" sempre na faixa preta de baixo, nunca dentro da gôndola */
@@ -716,6 +720,14 @@ window.dissolve=function(){try{const cs=document.getElementById('dissolve')||(()
   g.classList.add('mv');g.style.transform=`translateY(-6px) scale(1.04) rotateY(${(x*36).toFixed(1)}deg) rotateX(${(-y*8).toFixed(1)}deg)`;if(x0)x0.style.backgroundPosition=`${(50-x*120).toFixed(0)}% 0`},{passive:true});
  document.addEventListener('mouseout',e=>{const g=e.target.closest&&e.target.closest('.gd .gdi .gdg');if(!g||(e.relatedTarget&&g.contains(e.relatedTarget)))return;g.classList.remove('mv');g.style.removeProperty('transform')},{passive:true});
  document.addEventListener('touchstart',e=>{if(calmo.matches)return;const g=e.target.closest&&e.target.closest('.gd .gdi .gdg');if(!g)return;gl(g);g.classList.remove('tk');void g.offsetWidth;g.classList.add('tk');setTimeout(()=>g.classList.remove('tk'),700)},{passive:true});}
+
+/* gôndolas: rolagem livre (sem "ímã") e, no computador, dá para arrastar com o mouse */
+{let d=null;
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!==0)return;const l=e.target.closest&&e.target.closest('.gd .gdl');if(!l)return;d={l,x:e.clientX,s:l.scrollLeft,m:0}},{passive:true});
+ document.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4){d.m=1;d.l.classList.add('arr')}if(d.m){d.l.style.scrollBehavior='auto';d.l.scrollLeft=d.s-dx}},{passive:true});
+ const fim=()=>{if(!d)return;const l=d.l,m=d.m;d=null;l.style.removeProperty('scroll-behavior');if(m){l.__arr=1;setTimeout(()=>{l.__arr=0;l.classList.remove('arr')},60)}};
+ document.addEventListener('pointerup',fim,{passive:true});document.addEventListener('pointercancel',fim,{passive:true});
+ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('.gd .gdl');if(l&&l.__arr){e.preventDefault();e.stopPropagation()}},true)}
 window.gdMonta=function(G,R,id){const l=document.getElementById(id||'gdl');if(!l)return;const bs=G.filter(g=>g.itens.length).slice(0,8);if(!bs.length){l.closest('.gd').hidden=true;return}l.dataset.hm=Math.max(0,...G.flatMap(g=>g.itens.slice(0,2).map(x=>+x.hr||0)));{const sc=l.closest('.gd');sc.classList.toggle('c3',bs.length>=3);sc.classList.toggle('c2',bs.length>=2)}
  const e=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const PAL=[['#f1d3b3','#5a1428'],['#d9e4f2','#1f2a44'],['#f6e3a1','#6b4a12'],['#e9d0e6','#4a1f4a'],['#d8eadf','#1f3d30'],['#f2d1c9','#6e2a1e']];
@@ -1080,9 +1092,9 @@ d.innerHTML=`<button class="fx xz" data-a="fecha" aria-label="Fechar">×</button
 let cf=null,voando=0;
 const confere=()=>{const{k,m}=cf,p=B[k],d=$('#nc'),n=S.length,lo=lotada(),it=lo?atual():[...atual(),{k,ml:m}],us=Object.entries(p.u).filter(e=>e[1]>=4).map(e=>e[0].toLowerCase()),no=l=>l.map(x=>x[0]).join(', ');
 d.innerHTML=`<button class="fx xz" data-a="fecha" aria-label="Fechar">×</button><div class="nc cf"><div class="e">${cx(it,0,-1,corX(at))}<div class="sbc" role="group" aria-label="Cor da sacola"><span>Cor da sacola</span><button data-a="sbc:creme" aria-pressed="true"><i style="background:#f1e9dc"></i>Creme</button><button data-a="sbc:bordo" aria-pressed="false"><i style="background:#6a1830"></i>Bordô</button></div><p class="pv2">${lo?'Sacola cheia: troque um ou comece outra':it.length==CAP?'Com este a sacola fica completa':`Ainda não está na cesta`}${it.length>1?'<br><span>Toque no × para tirar um produto</span>':''}</p></div><div class="d"><div class="h pr"><figure class="pf so${isP(p)?' pfp':''}"><img class="m${m}" onload="ncFit(this)" src="${imr(k,m)}" alt="${p.n}"></figure><div><p class="sf pq">${p.m}</p><h3 id="nct">${curto(p)}</h3><p class="sf pq">${VD(k,m)}${VL(k,m)||'Produto original'}</p></div></div><p class="sf ds rs2">${p.d}</p><p class="sf cu">${p.r}</p>
-${p.x.length||p.y.length||p.z.length?`<dl><dt>Topo</dt><dd>${no(p.x)}</dd><dt>Coração</dt><dd>${no(p.y)}</dd><dt>Fundo</dt><dd>${no(p.z)}</dd></dl>`:''}
+${p.x.length||p.y.length||p.z.length?`<dl><dt>Topo</dt><dd>${no(p.x)}</dd><dt>Coração</dt><dd>${no(p.y)}</dd><dt>Fundo</dt><dd>${no(p.z)}</dd></dl>`:''}${pk==k&&!$('#prod').hidden?'':`<a class="vp vpt" href="#${k}">Ver a página deste produto <span aria-hidden="true">→</span></a>`}
 <div class="tm" role="group" aria-label="Tamanho">${MS(k).map(q=>`<button data-a="cfm:${q}" aria-pressed="${q==m}"${sem(k,q)?' disabled class="szx"':''}><b>${VD(k,q)}${VL(k,q)||'Único'}</b>${R(pr(k,q))}</button>`).join('')}</div>
-${typeof dcNc=='function'?dcNc(k):''}${combina(k,m)}<p class="ncmsg">${ncMsg(k,isP(B[k]))}</p><div class="ac"><button class="bt s" data-a="fecha">Agora não</button><button class="bt" data-a="sim">${cesta()?'Pôr na cesta':'Pôr na sacola'}</button></div>${pk==k&&!$('#prod').hidden?'':`<a class="vp" href="#${k}">Ver a página deste produto</a>`}</div></div>`;const F=[...$$('.cx .f',d)];if(!lo)F.pop()?.classList.add('pv');tirar(F,it);if(!d.open)d.showModal()};
+${typeof dcNc=='function'?dcNc(k):''}${combina(k,m)}<p class="ncmsg">${ncMsg(k,isP(B[k]))}</p><div class="ac"><button class="bt s" data-a="fecha">Agora não</button><button class="bt" data-a="sim">${cesta()?'Pôr na cesta':'Pôr na sacola'}</button></div></div></div>`;const F=[...$$('.cx .f',d)];if(!lo)F.pop()?.classList.add('pv');tirar(F,it);if(!d.open)d.showModal()};
 /* leva o frasco da janela até a sacola e avisa */
 const entra=(x,msg)=>{const de=$('#nc .pv img,#nc .nv3 img')?.getBoundingClientRect();cf=null;$('#nc').close();clearTimeout(tj);tudo();ult=-1;cai(x,de,()=>{pula();if(!msg&&lotada())tj=setTimeout(()=>janela(),calmo.matches?0:320);else aviso(msg||`${curto(B[x.k])}${MS(x.k).length>1?', '+VL(x.k,x.ml):''} ${cesta()?'na cesta':'na sacola'}. ${frase()}`)})};
 const A={ver(k,m){if(sem(k,m))return;cam(k);cf={k,m:+m};confere()},cfm(m){cf.m=+m;confere();$(`#nc [data-a="cfm:${m}"]`).focus({preventScroll:true})},
@@ -1110,11 +1122,11 @@ XBASE=t;$('#pd').innerHTML=`<form id="pdf" class="pdf" novalidate><h3>Finalizar 
 <div class="pdl"><label>Cidade<input name="cidade" autocomplete="address-level2" required value="${e(c.cidade)}"></label><label>Estado<select name="uf" autocomplete="address-level1" required><option value="">Escolha</option>${UFS.map(u=>`<option ${(c.uf||"GO")==u?"selected":""}>${u}</option>`).join("")}</select></label></div></div>
 ${cupCampo()}<label>Observação (opcional)<textarea name="obs" rows="2" placeholder="Ex.: é presente, entregar depois das 18h"></textarea></label></div>
 <p class="sf pdp">Seus dados são usados só para este pedido e para falar com você sobre ele.</p><p class="pde" id="pde" role="alert"></p>
-${typeof sacCk=='function'?sacCk():''}${typeof bumpHtml=='function'?bumpHtml():''}${typeof empLinha=='function'?empLinha():''}<div id="xres"></div><div class="ac"><button type="button" class="bt" id="pdc" data-a="pdcont">Continuar</button><button class="bt" id="pdb" hidden>Confirmar pedido</button><button type="button" class="bt s" data-a="fecha">Voltar</button></div></form>`;$('#pd').showModal();xRes()},
+${typeof sacCk=='function'?sacCk():''}<div class="pdbump" hidden>${typeof bumpHtml=='function'?bumpHtml():''}</div>${typeof empLinha=='function'?empLinha():''}<div id="xres"></div><div class="ac"><button type="button" class="bt" id="pdc" data-a="pdcont">Continuar</button><button class="bt" id="pdb" hidden>Confirmar pedido</button><button type="button" class="bt s" data-a="fecha">Voltar</button></div></form>`;$('#pd').showModal();xRes()},
 pdcont(){const f=$('#pdf');if(!f)return;const er=$('#pde');er.textContent='';
  if(String(f.nome.value).trim().length<2){er.textContent='Escreva seu nome.';return f.nome.focus()}
  if(!/^\d{10,11}$/.test(String(f.fone.value).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''))){er.textContent='Escreva o WhatsApp com DDD.';return f.fone.focus()}
- const p2=f.querySelector('.pd2');p2.hidden=false;$('#pdc').hidden=true;$('#pdb').hidden=false;
+ const p2=f.querySelector('.pd2');p2.hidden=false;const pb=f.querySelector('.pdbump');if(pb)pb.hidden=false;$('#pdc').hidden=true;$('#pdb').hidden=false;
  const q=[...p2.querySelectorAll('input,select,textarea')].find(x=>!x.closest('[hidden]')&&!x.value);(q||$('#pdb')).focus({preventScroll:true});p2.scrollIntoView({block:'start',behavior:'smooth'})},
 enviaPedido:async f=>{const d=Object.fromEntries(new FormData(f)),b=$('#pdb'),er=$('#pde');er.textContent='';
 if(String(d.nome).trim().length<2){er.textContent='Escreva seu nome.';return f.nome.focus()}if(!/^\d{10,11}$/.test(String(d.fone).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''))){er.textContent='Escreva o WhatsApp com DDD.';return f.fone.focus()}const ret=d.receber=='retirada';if(!ret&&(CFG.fretes||[]).length&&(d.regiao==null||d.regiao==='')){er.textContent='Escolha o bairro ou região de entrega.';return f.regiao.focus()}if(!ret){if(String(d.endereco).trim().length<4){er.textContent='Escreva o endereço de entrega.';return f.endereco.focus()}if(String(d.cidade).trim().length<2){er.textContent='Escreva a cidade.';return f.cidade.focus()}if(!d.uf){er.textContent='Escolha o estado.';return f.uf.focus()}}
@@ -1310,9 +1322,14 @@ return L.slice(0,8)}
 function upsellHtml(){const L=upLista();if(!L.length)return'';return`<div class="xup"><div class="xuph"><b>${xe((CFG.upsell||{}).titulo||'Você também pode gostar')}</b><span><button type="button" data-a="xupr:-1" aria-label="Ver anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-a="xupr:1" aria-label="Ver próximos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div><div class="xupl">${L.map(x=>`<div class="xupc"><img src="${im(x.k,x.q)}" alt="" loading="lazy"><div><b>${xe(curto(B[x.k]))}</b><small>${R(pr(x.k,x.q))}</small></div><button type="button" data-a="xupa:${x.k}:${x.q}" aria-label="Adicionar ${xe(curto(B[x.k]))}"><span aria-hidden="true">+</span> Adicionar</button></div>`).join('')}</div></div>`}
 function bumpLista(){return(CFG.bumps||[]).filter(b=>b.ativo!==false&&b.preco>0&&B[b.k]&&MS(b.k).includes(+b.ml)&&!sem(b.k,+b.ml)&&B[b.k].esg!==1&&!S.some(x=>x.k==b.k))}
 const bumpP=b=>Math.min(+b.preco,pr(b.k,+b.ml));
-function bumpT(){return bumpLista().filter(b=>XB.has(b.id)).reduce((s,b)=>s+bumpP(b),0)}
-function bumpItens(){return bumpLista().filter(b=>XB.has(b.id)).map(b=>({k:b.k,ml:+b.ml,bump:b.id}))}
-function bumpHtml(){const L=bumpLista();if(!L.length)return'';return`<div class="xbp"><p class="xbpt">Oferta especial para este pedido</p>${L.map(b=>{const n=pr(b.k,+b.ml),p=bumpP(b);return`<label class="xbpc"><input type="checkbox" name="xbump" value="${xe(b.id)}" ${XB.has(b.id)?'checked':''}><img src="${im(b.k,b.ml)}" alt=""><span><b>${xe(b.titulo||'Leve junto')}</b><small>${xe(curto(B[b.k]))} · ${xe(VLX(b.k,b.ml)).replace(/ · $/,'')}${b.texto?'. '+xe(b.texto):''}</small><em>${p<n?`<s>${R(n)}</s> `:''}<b>${R(p)}</b></em></span></label>`}).join('')}</div>`}
+/* produtos a mais no carrossel da finalização (os mesmos do "Você também pode gostar" do carrinho), marcados como as ofertas */
+function bumpExtra(){const ja=new Set(bumpLista().map(b=>b.k));return(typeof upLista=='function'?upLista():[]).filter(x=>!ja.has(x.k)).slice(0,10).map(x=>({id:`u:${x.k}:${x.q}`,k:x.k,ml:x.q}))}
+function bumpT(){return bumpLista().filter(b=>XB.has(b.id)).reduce((s,b)=>s+bumpP(b),0)+bumpExtra().filter(x=>XB.has(x.id)).reduce((s,x)=>s+pr(x.k,x.ml),0)}
+function bumpItens(){return[...bumpLista().filter(b=>XB.has(b.id)).map(b=>({k:b.k,ml:+b.ml,bump:b.id})),...bumpExtra().filter(x=>XB.has(x.id)).map(x=>({k:x.k,ml:+x.ml}))]}
+function bumpHtml(){const L=bumpLista(),E=bumpExtra();if(!L.length&&!E.length)return'';
+ const card=(id,k,ml,tag,preco,de,txt)=>`<label class="xbk${tag?' of':''}"><input type="checkbox" name="xbump" value="${xe(id)}" ${XB.has(id)?'checked':''}><i class="xbkv" aria-hidden="true"></i>${tag?`<span class="xbkt">${xe(tag)}</span>`:''}<img src="${im(k,ml)}" alt="" loading="lazy"><b>${xe(curto(B[k]))}</b><small>${xe(String(VLX(k,ml)).replace(/ · $/,''))}${txt?'. '+xe(txt):''}</small><em>${de>preco?`<s>${R(de)}</s> `:''}<b>${R(preco)}</b></em></label>`;
+ return`<div class="xbp"><div class="xbph"><p class="xbpt">${L.length?'Oferta especial para este pedido':xe((CFG.upsell||{}).titulo||'Aproveite e leve junto')}</p><span><button type="button" data-a="xbpr:-1" aria-label="Ver anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-a="xbpr:1" aria-label="Ver próximos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div><div class="xbpl">${L.map(b=>card(b.id,b.k,+b.ml,b.titulo||'Oferta',bumpP(b),pr(b.k,+b.ml),b.texto)).join('')}${E.map(x=>card(x.id,x.k,x.ml,'',pr(x.k,x.ml),0,'')).join('')}</div><p class="xbpd">Marque para incluir neste pedido.</p></div>`}
+Object.assign(A,{xbpr(d){const l=$('#pdf .xbpl');if(l)l.scrollBy({left:+d*Math.max(160,l.clientWidth*.8),behavior:'smooth'})}});
 document.addEventListener('change',e=>{if(e.target.name!='xbump')return;e.target.checked?XB.add(e.target.value):XB.delete(e.target.value);if(typeof xRes=='function')xRes()});
 Object.assign(A,{xupa(k,q){const ok=MS(k).filter(m=>!sem(k,m));if(ok.length>1)return xVar(k);xupAdd(k,+q)},xupv(k,q){const d=$('#xvar');if(d&&d.open)d.close();xupAdd(k,+q)},xupr(d){const l=$('#si .xupl');if(l)l.scrollBy({left:+d*Math.max(200,l.clientWidth*.8),behavior:'smooth'})}});
 /* põe direto no carrinho, sem abrir a janela de pôr na cesta/sacola */
@@ -1632,6 +1649,25 @@ button[aria-pressed=true] .vcd{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 
 #nc .nc .e{background:linear-gradient(#000c,#000c),url(img/loja.webp) center/cover no-repeat,var(--vi)!important}</style>
 <style id="pdpasso">#pdf [hidden]{display:none!important}</style>
 <style id="ncmsgs">#nc .ncmsg{margin:14px 0 4px;padding:12px 14px;border-radius:10px;background:linear-gradient(135deg,#faf5ee,#f3ebe0);color:#3a2a22;font:italic 400 15px/1.45 "Bodoni Moda",Didot,Georgia,serif;text-align:center}</style>
+<style id="vpt">#nc .vp.vpt{display:block;margin:2px 0 10px;text-align:left;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}</style>
+<style id="xbpcar">/* ofertas da finalização em carrossel */
+#pdf .xbp{display:block}
+#pdf .xbph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#pdf .xbph span{display:flex;gap:6px}#pdf .xbph button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);cursor:pointer}#pdf .xbph svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#pdf .xbpl{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}#pdf .xbpl::-webkit-scrollbar{display:none}
+#pdf .xbk{position:relative;flex:0 0 148px;display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 10px 10px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);cursor:pointer}
+#pdf .xbk.of{box-shadow:inset 0 0 0 1.5px #c9a35b;background:#fffaf0}
+#pdf .xbk input{position:absolute;opacity:0;pointer-events:none}
+#pdf .xbkv{position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #b9b2a8;background:#fff}
+#pdf .xbk input:checked~.xbkv{background:var(--vi,#111) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:none}
+#pdf .xbk:has(input:checked){box-shadow:inset 0 0 0 2px var(--vi,#111)}
+#pdf .xbk>*{min-width:0;max-width:100%}#pdf .xbk{grid-template-columns:minmax(0,1fr);overflow:hidden}#pdf .xbkt{justify-self:end;margin:-2px -2px 0 26px;font:700 9px/1.2 Figtree,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#c9a35b;color:#fff;padding:4px 6px;border-radius:5px;text-align:center}#pdf .xbk.of img{margin-top:4px}
+#pdf .xbk img{width:78px;height:78px;object-fit:contain;margin:14px 0 4px;mix-blend-mode:multiply}
+#pdf .xbk b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pdf .xbk small{font-size:11.5px;color:var(--mu,#777);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pdf .xbk em{font-style:normal;font-size:13px;margin-top:2px}#pdf .xbk em s{color:#999;font-size:11.5px}
+#pdf .xbpd{margin:2px 0 0;font-size:12px;color:var(--mu,#777)}
+</style>
 <style id="ncfit">.nc .pf.so.pfc img{object-fit:contain!important;padding:6px;box-sizing:border-box}#nc .h.pr .pf.pfl{top:6px!important;background:#fff!important;overflow:hidden!important;border-radius:16px}@media(max-width:560px){#nc .h.pr.hl{padding-left:0;padding-top:150px}#nc .h.pr .pf.pfl{width:100%!important;height:140px!important}}</style><script>/* modal "pôr na cesta": a foto nunca corta; foto larga ganha um quadro mais largo */
 /* frase no lugar do total no modal "pôr na cesta": emocional, sem promessa falsa */
 window.ncMsg=function(k,perf){
