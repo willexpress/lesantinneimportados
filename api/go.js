@@ -2,7 +2,7 @@ import { CFG, openai, exigeAdmin, lerCorpo, responder, falha, extrairJSON } from
 import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
-import { erpListar, erpImportar, erpAtualizar } from '../lib/erp.js';
+import { erpListar, erpImportar, erpAtualizar, erpSincronizar } from '../lib/erp.js';
 import { categoriaPara } from '../lib/categorias.js';
 import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, HOST as HOST_GO } from '../lib/go.js';
 
@@ -12,12 +12,19 @@ import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, H
 // A trava contra duplicados roda aqui no servidor: produto que já existe nunca é importado.
 export default async function handler(req, res) {
   try {
+    // Vercel Cron (1x por dia): importa os produtos novos do ERP. Com CRON_SECRET na Vercel, exige a senha dele
+    if (req.method === 'GET' && new URL(req.url, 'http://x').searchParams.get('acao') === 'erp-sync') {
+      const s = (process.env.CRON_SECRET || '').trim(), au = String(req.headers.authorization || '');
+      if (s ? au !== `Bearer ${s}` : !/vercel-cron/i.test(String(req.headers['user-agent'] || ''))) return responder(res, 401, { erro: 'Só o agendamento da Vercel.' });
+      return responder(res, 200, await erpSincronizar({ segundos: 100 }));
+    }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
     if (!exigeAdmin(req, res)) return;
     const c = await lerCorpo(req);
     // ERP (Lovable): listar e importar, só leitura no ERP
     if (c.acao === 'erp-listar') return responder(res, 200, { itens: await erpListar() });
     if (c.acao === 'erp-atualizar') return responder(res, 200, await erpAtualizar(String(c.id || '')));
+    if (c.acao === 'erp-sync') return responder(res, 200, await erpSincronizar({ segundos: 100 }));
     if (c.acao === 'erp-importar') return responder(res, 200, await erpImportar(String(c.id || ''), { mostrar: c.mostrar === true }));
     if (c.acao === 'custos') return responder(res, 200, await puxarCusto(String(c.k || '')));
     if (c.acao === 'caixa') return responder(res, 200, c.tipo === 'maquiagem' ? await fotoWeb(String(c.nome || ''), String(c.marca || ''), 'makeup product') : await fotoDaCaixa(String(c.nome || ''), String(c.marca || '')));

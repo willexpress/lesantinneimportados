@@ -14,5 +14,11 @@
     "api/go.js": {
       "maxDuration": 120
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/go?acao=erp-sync",
+      "schedule": "0 9 * * *"
+    }
+  ]
 }
