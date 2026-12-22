@@ -38,7 +38,7 @@ export default async function handler(req, res) {
         } : {}),
       })).filter(b => b.tipo === 'prod' ? b.it.length > 0 : b.d);
     }
-    for (const ch of ['logoClaro', 'logoEscuro']) if (ch in c) { const s = String(c[ch] || '').trim(); limpo[ch] = /^(https:\/\/|\/)[^\s"'<>]+$/.test(s) ? s.slice(0, 600) : ''; }
+    for (const ch of ['logoClaro', 'logoEscuro', 'fotoLoja']) if (ch in c) { const s = String(c[ch] || '').trim(); limpo[ch] = /^(https:\/\/|\/)[^\s"'<>]+$/.test(s) ? s.slice(0, 600) : ''; }
     if ('decantOn' in c) limpo.decantOn = !!c.decantOn;
     for (const ch of ['decant5', 'decant10']) if (ch in c) limpo[ch] = Math.max(0, Math.round((Number(c[ch]) || 0) * 100) / 100);
     if ('sacolaGratisValor' in c) limpo.sacolaGratisValor = Math.max(0, Math.round((Number(c.sacolaGratisValor) || 0) * 100) / 100);
