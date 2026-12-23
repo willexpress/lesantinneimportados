@@ -1,6 +1,7 @@
 import { CFG, openai, exigeAdmin, lerCorpo, responder, falha, extrairJSON } from '../lib/comum.js';
 import { comVitrine } from '../lib/estatico.js';
 import { VITRINE } from '../lib/banco.js';
+import { checaAbandonados } from '../lib/avisos.js';
 import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
@@ -20,6 +21,7 @@ async function handler(req, res) {
       const s = (process.env.CRON_SECRET || '').trim(), au = String(req.headers.authorization || '');
       if (s ? au !== `Bearer ${s}` : !/vercel-cron/i.test(String(req.headers['user-agent'] || ''))) return responder(res, 401, { erro: 'Só o agendamento da Vercel.' });
       VITRINE.mudou.add('produtos'); // uma vez por dia atualiza também os mais vendidos da vitrine
+      await checaAbandonados();
       return responder(res, 200, await erpSincronizar({ segundos: 100 }));
     }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
