@@ -24,16 +24,7 @@ img{max-width:100%;display:block}a{color:inherit}button{font:inherit;color:inher
 /* celular: campos com letra de 16px para o iPhone não dar zoom ao tocar (página e carrinho) */
 @media (max-width:760px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,[data-a]{touch-action:manipulation}
-/* sacola preta escolhida: a seção "Monte sua cesta" fica creme para a sacola aparecer */
-#caixa{transition:background-color .35s,color .35s}
-html.sbb #caixa{background:#f4ede3;color:#2a1a14}
-html.sbb #caixa .sf,html.sbb #caixa p{color:#5e4a3c}
-html.sbb #caixa #sx button:not([aria-pressed=true]),html.sbb #caixa #sx2 button:not([aria-pressed=true]),html.sbb #caixa .mc button:not([aria-pressed=true]){color:#2a1a14!important;background:#fff!important;border-color:#e2d3c2!important}
-html.sbb #caixa #sx button:not([aria-pressed=true]) *,html.sbb #caixa #sx2 button:not([aria-pressed=true]) *{color:#7a6656!important}
-html.sbb #caixa #es button{background:#fff;color:#2a1a14}
-html.sbb #caixa #es button *{color:inherit}
-html.sbb #caixa #es button>span:nth-of-type(2)>span{color:#7a6656!important}
-html.sbb #caixa #es .esgt{background:#2a1a1414}
+
 </style><style>
 /* sacola de papelão: pardo por fora, preto por dentro */
 .cx.kr{position:relative;aspect-ratio:16/13;width:100%;container-type:inline-size}
@@ -358,6 +349,19 @@ window.__tema=t=>{t=t||{};const n={cor:ok(t.cor)?t.cor.toLowerCase():'',fundo:ok
  if(!ob&&window.MutationObserver){ob=new MutationObserver(ms=>{if(!T)return;let rs=false;for(const x of ms){if(x.type=='attributes'){if(x.target.nodeType==1)fixSt(x.target);continue}if(x.target&&x.target.nodeName=='STYLE'){if(x.target.id!='tema-pag'&&x.target.id!='tema-js'&&!x.target.hasAttribute('data-fixo')&&x.target.textContent!==x.target.__n)rs=true;continue}for(const e of x.addedNodes){if(e.nodeName=='STYLE'){if(e.id!='tema-pag'&&!e.hasAttribute('data-fixo'))rs=true;continue}if(e.nodeType==1){ins(e);faixas()}}}if(rs)css()});ob.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']})}};
 /* abre já com as cores e a logo salvas na última visita (sem piscar o preta) */try{const t=JSON.parse(localStorage.lsTema||'null'),lg=JSON.parse(localStorage.lsLogo||'null'),tem=t&&Object.keys(t).some(k=>t[k]),tl=lg&&(lg.c||lg.e);if(tem&&/^#[0-9a-f]{6}$/i.test(t.cor||'')){const m=document.createElement('meta');m.name='theme-color';m.content=t.cor;document.head.appendChild(m)}if(tem||tl){const h=document.documentElement;h.style.visibility='hidden';const mostra=()=>{h.style.visibility=''};setTimeout(mostra,2500);document.addEventListener('DOMContentLoaded',()=>{try{if(tl)document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';if(lg.e&&/logo-escuro\.webp/.test(s))i.src=lg.e;else if(lg.c&&/logo-claro\.webp/.test(s))i.src=lg.c});if(tem)window.__tema(t)}catch{}mostra()},{once:true})}}catch{}
 })();</script>
+<style data-fixo id="cx-fx">
+/* sacola preta: a seção continua escura e a sacola ganha uma luz creme atrás para aparecer */
+#caixa #bx{position:relative;isolation:isolate}
+#caixa #bx::before{content:"";position:absolute;z-index:-1;left:50%;top:56%;width:min(118%,640px);aspect-ratio:1.15;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(241,233,220,.95),rgba(241,233,220,.75) 45%,rgba(241,233,220,0));opacity:0;transition:opacity .3s;pointer-events:none}
+html.sbb #caixa #bx:has(.cx.kr:not(.cesta))::before{opacity:1}
+/* lista do "Monte sua cesta": foto e texto maiores */
+#es button{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:14px!important}#es button .par{width:112px;height:104px}
+#es button .par>:first-child{height:92px;width:auto;max-width:104px}
+#es button>span:nth-of-type(2) b{font-size:17px;line-height:1.25}
+#es button>span:nth-of-type(2)>span{font-size:15px}
+#es button em{font-size:17px}
+@media(max-width:760px){#es button .par{width:96px;height:96px}#es button .par>:first-child{height:84px;max-width:88px}#es button>span:nth-of-type(2) b{font-size:16px}#es button>span:nth-of-type(2)>span{font-size:14.5px}#es button em{font-size:16px}}
+</style>
 </head>
 <body>
 <style>
