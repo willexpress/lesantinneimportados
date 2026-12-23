@@ -337,7 +337,7 @@ addEventListener('hashchange',rota);
 
 /* ---------- visão geral ---------- */
 /* produtos novos do ERP entram sozinhos: ao abrir o painel (no máximo a cada 20 min) e 1x por dia pela Vercel */
-function erpAuto(){try{const u=+localStorage.lsErpSync||0;if(Date.now()-u<20*60*1000)return;localStorage.lsErpSync=Date.now()}catch{}api('go',{acao:'erp-sync'}).then(r=>{if(r&&r.importados)aviso(`${r.importados} produto${r.importados>1?'s':''} novo${r.importados>1?'s':''} do ERP ${r.importados>1?'foram importados':'foi importado'} sozinho${r.importados>1?'s':''}.${r.faltam?` Faltam ${r.faltam}: entram na próxima vez.`:''}`,7000)}).catch(()=>{})}
+function erpAuto(){try{const u=+localStorage.lsErpSync||0;if(Date.now()-u<6*60*60*1000)return;localStorage.lsErpSync=Date.now()}catch{}api('go',{acao:'erp-sync'}).then(r=>{if(r&&r.importados)aviso(`${r.importados} produto${r.importados>1?'s':''} novo${r.importados>1?'s':''} do ERP ${r.importados>1?'foram importados':'foi importado'} sozinho${r.importados>1?'s':''}.${r.faltam?` Faltam ${r.faltam}: entram na próxima vez.`:''}`,7000)}).catch(()=>{})}
 async function inicio(mn){ST=await api('status');novos();erpAuto();const p=ST.pedidos||{};
 const L=[['banco','Banco de dados (produtos, pedidos, clientes)'],['imagens','Armazenamento de imagens (Blob)'],['openai','Chave da OpenAI (gerador)']];
 mn.innerHTML=`<h1>Visão geral</h1>

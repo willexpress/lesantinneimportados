@@ -1,17 +1,17 @@
 import { exigeAdmin, autorizado, lerCorpo, responder, falha } from '../lib/comum.js';
 import { lerConfig, salvarConfig } from '../lib/banco.js';
+import { vitrine, comVitrine } from '../lib/estatico.js';
 
 // GET público (a loja lê WhatsApp, frete e textos do topo); POST só com senha
-export default async function handler(req, res) {
+async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const cfg = await lerConfig();
-      if (autorizado(req)) return responder(res, 200, { config: cfg });
-      // a loja só vê os cupons marcados para aparecer no site (os outros ficam em segredo)
-      const rc = String(cfg.recupera?.cupom || '').toUpperCase();
-      const pub = { ...cfg, cupons: (cfg.cupons || []).filter(x => x.ativo && (x.vitrine || (cfg.recupera?.ativo !== false && rc && x.codigo === rc))).map(({ codigo, tipo, valor, minimo, primeira, vitrine }) => ({ codigo, tipo, valor, minimo, primeira, vitrine: !!vitrine })) };
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10');
-      return responder(res, 200, { config: pub }, true);
+      if (autorizado(req)) return responder(res, 200, { config: await lerConfig() });
+      // loja: lê a cópia pronta do Blob (não acorda o banco)
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=86400');
+      return res.end(await vitrine('config'));
     }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Método não aceito.' });
     if (!exigeAdmin(req, res)) return;
@@ -84,3 +84,4 @@ export default async function handler(req, res) {
     return responder(res, 200, { config: await salvarConfig(limpo) });
   } catch (e) { return falha(res, e); }
 }
+export default comVitrine(handler);

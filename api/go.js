@@ -1,4 +1,6 @@
 import { CFG, openai, exigeAdmin, lerCorpo, responder, falha, extrairJSON } from '../lib/comum.js';
+import { comVitrine } from '../lib/estatico.js';
+import { VITRINE } from '../lib/banco.js';
 import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
@@ -11,12 +13,13 @@ import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, H
 // {acao:'listar', url}   -> lê a página da categoria e devolve os produtos, marcando os que já existem
 // {acao:'importar', url} -> cadastra UM produto (oculto), com fotos, preço sugerido e custo
 // A trava contra duplicados roda aqui no servidor: produto que já existe nunca é importado.
-export default async function handler(req, res) {
+async function handler(req, res) {
   try {
     // Vercel Cron (1x por dia): importa os produtos novos do ERP. Com CRON_SECRET na Vercel, exige a senha dele
     if (req.method === 'GET' && new URL(req.url, 'http://x').searchParams.get('acao') === 'erp-sync') {
       const s = (process.env.CRON_SECRET || '').trim(), au = String(req.headers.authorization || '');
       if (s ? au !== `Bearer ${s}` : !/vercel-cron/i.test(String(req.headers['user-agent'] || ''))) return responder(res, 401, { erro: 'Só o agendamento da Vercel.' });
+      VITRINE.mudou.add('produtos'); // uma vez por dia atualiza também os mais vendidos da vitrine
       return responder(res, 200, await erpSincronizar({ segundos: 100 }));
     }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Use POST.' });
@@ -370,3 +373,4 @@ async function puxarCusto(k) {
   await salvarProduto(k, dados);
   return { ok: true, custo, fonte, faltou: (atual.mls || []).filter((m, i) => !custo[i]) };
 }
+export default comVitrine(handler);
