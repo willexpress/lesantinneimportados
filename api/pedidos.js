@@ -183,11 +183,12 @@ async function handler(req, res) {
       if (it.bump) {
         // order bump: só vale a oferta ativa do painel, para o mesmo produto e tamanho; nunca mais caro que o preço normal
         const bp = (Array.isArray(cfg.bumps) ? cfg.bumps : []).find(b => b.ativo !== false && b.id === String(it.bump));
-        if (!bp || bp.k !== p.k || Number(bp.ml) !== ml || p.esg === 1 || (Array.isArray(p.esg) && p.esg.includes(ml))) { faltam.push(`${p.n} (oferta)`); continue; }
+        if (!bp || bp.k !== p.k || Number(bp.ml) !== ml || (!(p.go && !p.erp) && (p.esg === 1 || (Array.isArray(p.esg) && p.esg.includes(ml))))) { faltam.push(`${p.n} (oferta)`); continue; }
         itens.push({ k: p.k, m: p.m, n: p.n, ml, v: (p.vl || [])[i] || '', preco: Math.min(Number(bp.preco) || p.p[i], p.p[i]), sacola: null, cor: null, bump: bp.id });
         continue;
       }
-      if (p.esg === 1 || (Array.isArray(p.esg) && p.esg.includes(ml))) { faltam.push(`${p.n} ${ml} ml`); continue; }
+      // produto da GO sem ERP é por encomenda: nunca falta
+      if (!(p.go && !p.erp) && (p.esg === 1 || (Array.isArray(p.esg) && p.esg.includes(ml)))) { faltam.push(`${p.n} ${ml} ml`); continue; }
       itens.push({ k: p.k, m: p.m, n: p.n, ml, v: (p.vl || [])[i] || '', preco: p.p[i], sacola: Number.isInteger(it.sacola) ? it.sacola : null, cor: txt(it.cor, 20) || null, ...(it.kit ? { kit: String(it.kit).replace(/[^a-z0-9-]/g, '').slice(0, 30) } : {}) });
     }
     if (faltam.length) return responder(res, 409, { erro: 'Alguns itens não estão mais disponíveis: ' + faltam.join(', ') + '. Atualize a página e confira a sacola.' });
