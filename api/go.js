@@ -3,7 +3,8 @@ import { listarProdutos, lerProduto, salvarProduto } from '../lib/banco.js';
 import { limparProduto } from '../lib/produto.js';
 import { guardarImagem } from '../lib/imagens.js';
 import { erpListar, erpImportar, erpAtualizar, erpSincronizar } from '../lib/erp.js';
-import { categoriaPara } from '../lib/categorias.js';
+import { categoriaPara, categoriaPeloNome } from '../lib/categorias.js';
+import { lerConfig } from '../lib/banco.js';
 import { urlValida, parseCategoria, parseProduto, jaExiste, baixar, semAcento, HOST as HOST_GO } from '../lib/go.js';
 
 // Importar da Franqueados Club (GO), só com senha.
@@ -26,6 +27,12 @@ export default async function handler(req, res) {
     if (c.acao === 'erp-atualizar') return responder(res, 200, await erpAtualizar(String(c.id || '')));
     if (c.acao === 'erp-sync') return responder(res, 200, await erpSincronizar({ segundos: 100 }));
     if (c.acao === 'erp-importar') return responder(res, 200, await erpImportar(String(c.id || ''), { mostrar: c.mostrar !== false }));
+    // categorias pelo nome: sugere (não grava) e aplica só as que o admin marcou
+    if (c.acao === 'cat-sugestoes') {
+      const cats = (await lerConfig()).cats || [], L = await listarProdutos({ todos: true });
+      const itens = L.map(p => ({ k: p.k, n: p.n, m: p.m || '', g: p.g, s: categoriaPeloNome(p.n, p.g, cats), fr: p.fr || '' })).filter(x => x.s);
+      return responder(res, 200, { itens, total: L.length });
+    }
     if (c.acao === 'custos') return responder(res, 200, await puxarCusto(String(c.k || '')));
     if (c.acao === 'fotos-web') return responder(res, 200, await fotosProduto(String(c.nome || '').slice(0, 120), String(c.marca || '').slice(0, 60)));
     if (c.acao === 'foto-baixar') return responder(res, 200, await baixarFoto(String(c.url || '')));

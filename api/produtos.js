@@ -17,7 +17,9 @@ export default async function handler(req, res) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       // loja: junta quantas unidades cada produto vendeu (90 dias), para a vitrine dos mais vendidos
       const mv = todos ? null : await maisVendidos();
-      return res.end(JSON.stringify({ produtos: todos ? lista : lista.map(({ ativo, ordem, atualizado, custo, ...p }) => (mv && mv.get(p.k) ? { ...p, mv: mv.get(p.k) } : p)) }));
+      // vendas do PDV não vão para o público: só a posição no ranking (pv = 1 é a que mais vende)
+      const rk = todos ? null : new Map(lista.filter(p => p.pdv > 0).sort((a, b) => b.pdv - a.pdv).map((p, i) => [p.k, i + 1]));
+      return res.end(JSON.stringify({ produtos: todos ? lista : lista.map(({ ativo, ordem, atualizado, custo, pdv, ...p }) => { const x = mv && mv.get(p.k) ? { ...p, mv: mv.get(p.k) } : p; return rk.get(p.k) ? { ...x, pv: rk.get(p.k) } : x; }) }));
     }
     if (req.method !== 'POST') return responder(res, 405, { erro: 'Método não aceito.' });
     if (!exigeAdmin(req, res)) return;
