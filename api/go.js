@@ -92,7 +92,7 @@ export default async function handler(req, res) {
       const baixadas = await emParalelo(p.fotos.slice(0, 15), 4, async (u, i) => {
         const { buf, tipo } = await baixar(u, 'img');
         if (!/^image\//.test(tipo)) throw new Error('não é imagem');
-        return guardarImagem(`produtos/${k}/foto-${i + 1}.${(tipo.split('/')[1] || 'webp').replace('jpeg', 'jpg')}`, buf, tipo);
+        return guardarImagem(`produtos/${k}/${k}-${i + 1}.${(tipo.split('/')[1] || 'webp').replace('jpeg', 'jpg')}`, buf, tipo);
       });
       baixadas.forEach((r, i) => {
         if (r.erro) { avisos.push(`Foto ${i + 1} não veio: ${r.erro}`); return; }
