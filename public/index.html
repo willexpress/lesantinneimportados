@@ -350,10 +350,22 @@ window.__tema=t=>{t=t||{};const n={cor:ok(t.cor)?t.cor.toLowerCase():'',fundo:ok
 /* abre já com as cores e a logo salvas na última visita (sem piscar o preta) */try{const t=JSON.parse(localStorage.lsTema||'null'),lg=JSON.parse(localStorage.lsLogo||'null'),tem=t&&Object.keys(t).some(k=>t[k]),tl=lg&&(lg.c||lg.e);if(tem&&/^#[0-9a-f]{6}$/i.test(t.cor||'')){const m=document.createElement('meta');m.name='theme-color';m.content=t.cor;document.head.appendChild(m)}if(tem||tl){const h=document.documentElement;h.style.visibility='hidden';const mostra=()=>{h.style.visibility=''};setTimeout(mostra,2500);document.addEventListener('DOMContentLoaded',()=>{try{if(tl)document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';if(lg.e&&/logo-escuro\.webp/.test(s))i.src=lg.e;else if(lg.c&&/logo-claro\.webp/.test(s))i.src=lg.c});if(tem)window.__tema(t)}catch{}mostra()},{once:true})}}catch{}
 })();</script>
 <style data-fixo id="cx-fx">
-/* sacola preta: a seção continua escura e a sacola ganha uma luz creme atrás para aparecer */
-#caixa #bx{position:relative;isolation:isolate}
-#caixa #bx::before{content:"";position:absolute;z-index:-1;left:50%;top:56%;width:min(118%,640px);aspect-ratio:1.15;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(241,233,220,.95),rgba(241,233,220,.75) 45%,rgba(241,233,220,0));opacity:0;transition:opacity .3s;pointer-events:none}
-html.sbb #caixa #bx:has(.cx.kr:not(.cesta))::before{opacity:1}
+/* nada sai para os lados da tela (menu escondido, luzes e cards largos) */
+body{overflow-x:clip}
+/* sacola preta: a seção "Monte sua cesta" fica creme e os cards ficam brancos, com borda e sombra, para destacar */
+html.sbb #caixa{background:#efe6d9!important;color:#2a1a14}
+html.sbb #caixa h2,html.sbb #caixa h3,html.sbb #caixa b,html.sbb #caixa strong{color:#2a1a14}
+html.sbb #caixa .sf,html.sbb #caixa p,html.sbb #caixa .cq{color:#5e4a3c}
+html.sbb #caixa #sx button:not([aria-pressed=true]),html.sbb #caixa #sx2 button:not([aria-pressed=true]),html.sbb #caixa .mc button:not([aria-pressed=true]){color:#2a1a14!important;background:#fff!important;border:1px solid #d9c8b4!important}
+html.sbb #caixa #sx button:not([aria-pressed=true]) *,html.sbb #caixa #sx2 button:not([aria-pressed=true]) *{color:#7a6656!important}
+html.sbb #caixa #es button{background:#fff!important;color:#2a1a14!important;border:1px solid #e0d2c1!important;box-shadow:0 6px 18px -10px rgba(60,30,10,.35)!important}
+html.sbb #caixa #es button *{color:inherit}
+html.sbb #caixa #es button>span:nth-of-type(2)>span{color:#7a6656!important}
+html.sbb #caixa #es button .par{background:#f7f2eb!important}
+html.sbb #caixa #es .esgt{background:#2a1a1414}
+html.sbb #caixa .sbc button{color:#2a1a14}
+html.sbb #caixa .sbc button[aria-pressed=true]{background:#2a1a14!important;color:#fff!important}
+html.sbb #caixa .sbc button[aria-pressed=true] *{color:#fff!important}
 /* lista do "Monte sua cesta": foto e texto maiores */
 #es button{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:14px!important}#es button .par{width:112px;height:104px}
 #es button .par>:first-child{height:92px;width:auto;max-width:104px}
@@ -1392,7 +1404,7 @@ function sacLi(){const s=sacInfo();if(!s.gr&&!s.pg)return'';const n=s.gr+s.pg;re
 function sacCor(){let c='creme';try{c=localStorage.lsSacola=='bordo'?'bordo':'creme'}catch{}return c}
 function sacCk(){const s=sacInfo(),c=sacCor(),cores=`<div class="sacco" role="group" aria-label="Cor da sacola"><button type="button" data-a="xsbc:creme" aria-pressed="${c=='creme'}"><i style="background:#f1e9dc"></i>Creme</button><button type="button" data-a="xsbc:bordo" aria-pressed="${c=='bordo'}"><i style="background:#151515"></i>Preta</button></div>`;
  if(s.gr&&!s.pg)return`<div id="sacbox"><div class="sacck"><img src="img/sacola-${c}.webp" alt=""><div><b>Seu pedido vai na sacola de presente</b><small>Você ganhou! ${s.gr>1?s.gr+' sacolas · ':''}Cor ${c=='bordo'?'preta':'creme'}</small></div><b>Grátis</b></div>${cores}</div>`;
- if(!(S.length&&!ganhou()&&(SGV>0||inc()))||S.length+(typeof dqt=='function'?dqt():0)>=3)return'<div id="sacbox"></div>';
+ if(!(S.length&&!ganhou()&&(SGV>0||inc()))||(!(SGV>0)&&S.length+(typeof dqt=='function'?dqt():0)>=3))return'<div id="sacbox"></div>';
  const qt=XS=='maq'?1:inc();return`<div id="sacbox"><label class="sacck sacof${av?' on':''}"><input type="checkbox" id="cav2" ${av?'checked':''}><img src="img/sacola-${c}.webp" alt=""><div><b>Quer a sacola de presente?</b><small>${qt>1?qt+' sacolas · ':''}A partir de ${R(SGV)} em compras, ela sai grátis.</small></div><b>${R(qt*CAIXA)}</b></label>${av?cores:''}</div>`}
 function sacValor(){return av&&!ganhou()?(SGV>0?1:inc())*CAIXA:0}
 function xBase(){return total()+dtot()+(av&&!ganhou()?(SGV>0?1:inc())*CAIXA:0)}
@@ -1725,4 +1737,8 @@ const faz=()=>{pr.querySelectorAll('p').forEach(p=>{if(p.__lm||p.closest('.lmw,n
 new MutationObserver(()=>{clearTimeout(ag);ag=setTimeout(faz,60)}).observe(pr,{childList:true,subtree:true});faz()})();</script>
 <style id="leia-mais-css">#prod p.lmx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;margin-bottom:6px!important}#prod p.lmx.lma{display:block;-webkit-line-clamp:unset;overflow:visible}@media(min-width:900px){#prod p.lmx{-webkit-line-clamp:7}}
 #prod .lmb{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;margin:0 0 12px;font:600 14.5px Figtree,sans-serif;color:var(--vi,#3a0d1a);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:40px}</style>
+<script>/* celular: sem zoom com os dedos (o iPhone ignora o maximum-scale da página) */
+(()=>{const no=e=>e.preventDefault();['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,no,{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});})();
+</script>
 </body></html>
