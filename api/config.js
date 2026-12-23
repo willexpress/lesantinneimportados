@@ -46,6 +46,7 @@ async function handler(req, res) {
     const urlOk = v => { const s = String(v || '').trim(); return /^(https:\/\/|\/)[^\s"'<>]+$/.test(s) ? s.slice(0, 600) : ''; };
     const slugOk = v => String(v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
     if ('videosHome' in c) limpo.videosHome = (Array.isArray(c.videosHome) ? c.videosHome : []).slice(0, 30).map(x => ({ k: slugOk(x?.k), v: urlOk(x?.v), t: String(x?.t || '').replace(/[<>]/g, '').trim().slice(0, 40) })).filter(x => x.k && x.v);
+    if ('videosHomeOn' in c) limpo.videosHomeOn = [...new Set((Array.isArray(c.videosHomeOn) ? c.videosHomeOn : []).map(slugOk).filter(Boolean))].slice(0, 40);
     if ('videosHomeOff' in c) limpo.videosHomeOff = [...new Set((Array.isArray(c.videosHomeOff) ? c.videosHomeOff : []).map(slugOk).filter(Boolean))].slice(0, 400);
     if ('pixChave' in c) limpo.pixChave = String(c.pixChave || '').replace(/[<>"'\s]/g, '').slice(0, 77);
     const asc = (v, n) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 .-]/g, '').trim().toUpperCase().slice(0, n);
