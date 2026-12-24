@@ -1,6 +1,7 @@
 import { CFG, openai, autorizado, negar, dentroDoLimite, lerCorpo, responder, extrairJSON, registrar, erroAmigavel } from '../lib/comum.js';
 import { IDENTIFICAR, preencher, IDENTIFICAR_MAQ, preencherMaq } from '../lib/prompts.js';
 import { cores } from '../lib/cores.js';
+import { pesquisarFicha, fichaNoLimite } from '../lib/ficha.js';
 
 // Passo 1: identifica o perfume na foto e busca as notas oficiais na internet.
 export default async function handler(req, res) {
@@ -9,6 +10,13 @@ export default async function handler(req, res) {
   try {
     const corpo = await lerCorpo(req);
     if (corpo.acao === 'cores') return responder(res, 200, await cores(corpo));
+    // ficha do perfume pesquisada na internet (notas, acordes, textos, fixação em horas)
+    if (corpo.acao === 'ficha') {
+      if (!fichaNoLimite()) return responder(res, 429, { erro: 'Muitas fichas nesta hora. Espere um pouco e continue.' });
+      const ficha = await pesquisarFicha(corpo);
+      registrar('ficha', { perfume: `${corpo.m} ${corpo.n}`, achou: !!ficha.achou });
+      return responder(res, 200, { ficha });
+    }
     const { foto, marca = '', nome = '', modo } = corpo;
     const maq = modo === 'maq';
     if (!foto) return responder(res, 400, { erro: 'Envie a foto do perfume.' });
