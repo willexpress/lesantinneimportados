@@ -328,7 +328,7 @@ const regras=(txt,esc,X,F,pre)=>{let sh;try{sh=CB[txt]||(CB[txt]=(()=>{const s=n
  const um=(r,pre)=>{if(r.selectorText.includes('.kr'))return'';const st=r.style;let d='';for(let i=0;i<st.length;i++){const p=st[i];if(p.startsWith('--'))continue;const v=st.getPropertyValue(p);if(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(v))continue;const nb=troca(v,esc,X);if(nb===troca(v,esc,F))continue;d+=p+':'+nb+(st.getPropertyPriority(p)?'!important':'')+';'}if(!d)return'';const ss=r.selectorText.split(',').map(z=>z.trim()).filter(z=>z&&!/^(html|body|:root)\b/.test(z)).map(z=>pre+' '+z).join(',');return ss?ss+'{'+d+'}':''};
  w(sh.cssRules,pre);return o};
 /* fundo próprio da página inicial (#casa) e da página do produto (#prod): só as cores (nunca tamanho ou posição), respeitando celular/computador */
-const pag=()=>{let x=document.getElementById('tema-pag');const A=[['#casa',T.fundoHome],['#prod',T.fundoProd]].filter(a=>a[1]&&document.querySelector(a[0]));if(!A.length){if(x)x.remove();return}
+const pag=()=>{let x=document.getElementById('tema-pag');/* as páginas de filtros e de marcas (e a do produto sem fundo próprio) usam a cor de fundo de todas as páginas */{let y=document.getElementById('tema-fg');const fg=T&&T.fundo,fp=(T&&T.fundoProd)||fg;if(!fg&&!fp){if(y)y.remove()}else{if(!y){y=document.createElement('style');y.id='tema-fg';y.setAttribute('data-fixo','');document.head.appendChild(y)}y.textContent=(fg?`body:has(#cat:not([hidden])),body:has(#marcasP:not([hidden])),html body #cat,html body #marcasP{background:${fg}!important}`:'')+(fp?`body:has(#prod:not([hidden])),html body #prod{background:${fp}!important}`:'')}}const A=[['#casa',T.fundoHome],['#prod',T.fundoProd]].filter(a=>a[1]&&document.querySelector(a[0]));if(!A.length){if(x)x.remove();return}
  if(!x){x=document.createElement('style');x.id='tema-pag';document.head.appendChild(x)}let o='';
  for(const[pre,cor]of A){o+=`${pre}{--br:${cor};background:${cor}}${pre}${pre}${pre} [data-tf]{background:${cor}!important}`;document.querySelectorAll('style:not(#tema-js):not(#tema-pag):not([data-fixo])').forEach(s=>{const src=s.__o!=null?s.__o:s.textContent;if(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(src))return;o+=regras(src,T.cor,cor,T.fundo,pre)})}
  if(x.textContent!==o)x.textContent=o;faixas()};
@@ -350,6 +350,10 @@ window.__tema=t=>{t=t||{};const n={cor:ok(t.cor)?t.cor.toLowerCase():'',fundo:ok
 /* abre já com as cores e a logo salvas na última visita (sem piscar o preta) */try{const t=JSON.parse(localStorage.lsTema||'null'),lg=JSON.parse(localStorage.lsLogo||'null'),tem=t&&Object.keys(t).some(k=>t[k]),tl=lg&&(lg.c||lg.e);if(tem&&/^#[0-9a-f]{6}$/i.test(t.cor||'')){const m=document.createElement('meta');m.name='theme-color';m.content=t.cor;document.head.appendChild(m)}if(tem||tl){const h=document.documentElement;h.style.visibility='hidden';const mostra=()=>{h.style.visibility=''};setTimeout(mostra,2500);document.addEventListener('DOMContentLoaded',()=>{try{if(tl)document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';if(lg.e&&/logo-escuro\.webp/.test(s))i.src=lg.e;else if(lg.c&&/logo-claro\.webp/.test(s))i.src=lg.c});if(tem)window.__tema(t)}catch{}mostra()},{once:true})}}catch{}
 })();</script>
 <style data-fixo id="cx-fx">
+/* logo maior no topo */
+html body header .lg.li img{height:58px!important}
+@media(max-width:760px){html body header .lg.li img{height:38px!important}}
+
 #prod .prmb{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#2a1a14;text-decoration:underline;background:none;border:0;padding:2px 0;cursor:pointer;font:inherit;font-size:13.5px}
 #prod .prmb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
 .pgdl{border:0;border-radius:18px;padding:0;max-width:min(440px,92vw);width:100%;background:#fffdf9;color:#2a1a14;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
@@ -426,6 +430,16 @@ window.__tema=t=>{t=t||{};const n={cor:ok(t.cor)?t.cor.toLowerCase():'',fundo:ok
 .cd.pfc:hover .pfb,.cd.pfc:focus-within .pfb,.cd.pfc.esc .pfb{opacity:1;transform:none;pointer-events:auto}
 .cd.pfc .bt.esg{margin-top:12px}
 .cd.pfc .nt,.cd.pfc .tm{display:none}
+/* cards da mesma fileira alinhados: nome com altura fixa (até 3 linhas) e o resto encostado embaixo */
+.cd.pfc{display:flex!important;flex-direction:column;height:100%}
+.cd.pfc .tx{flex:1 1 auto}
+.cd.pfc h3{min-height:calc(3 * 1.25em);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cd.pfc .pfm{min-height:1.3em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd.pfc .pfp{margin-top:auto}.cd.pfc .pfx,.cd.pfc .pfq{white-space:nowrap}@media(max-width:560px){.cd.pfc .pfx,.cd.pfc .pfq{font-size:11.5px}.cd.pfc .cdbr{font-size:11.5px}}
+@media(max-width:760px){.cd.pfc .ft{padding:4px 0 0!important;height:250px!important;min-height:0!important;display:flex!important;align-items:flex-end;justify-content:center;overflow:hidden}
+.cd.pfc .ft>img,.cd.pfc .ft .fo{height:240px!important;max-height:240px!important;width:auto!important;max-width:100%!important;object-fit:contain}
+.cd.pfc .ft>span:not(.dco){height:240px!important;max-height:240px!important;width:100%}.cd.pfc .ft>span:not(.dco) img{max-height:100%!important}
+.cd.pfc .pfb{opacity:1!important;transform:none!important;pointer-events:auto!important}}
 .cd.pfc .tx{background:transparent!important}
 .cd.pfc .pfp .pu{display:block!important;font-size:19px;font-weight:800;color:#1b1311;margin:0}
 .cd.pfc,.cd.pfc a,.cd.pfc button,.cd.pfc p,.cd.pfc small,.cd.pfc span{text-decoration:none!important}
